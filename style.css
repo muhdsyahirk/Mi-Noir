@@ -11,8 +11,8 @@
   --nav-height: 4.625rem;
   --logo-size: 4.375rem;
   --title-size: clamp(1.75rem, 9vw, 3.125rem);
-  --main-img-size: clamp(16.25rem, 32vw, 25rem);
-  --main-img-shadow: 0.625rem;
+  /* width of the slot machine's cabinet (the lever adds ~12% on the right) */
+  --slot-w: clamp(15rem, min(30vw, 56vh), 25rem);
   --card-gap: 1.25rem;
   /* 4 cards in one row, 18.75rem (300px) each when there is enough room */
   --card-size: min(
@@ -32,8 +32,11 @@
 /* Tablet: main section is stacked */
 @media (max-width: 900px) {
   :root {
-    --main-img-size: clamp(11.875rem, min(50vw, 55vh), 20rem);
-    --main-img-shadow: 0.4375rem;
+    --slot-w: clamp(
+      14rem,
+      min((100vw - 2 * var(--gutter)) / 1.13, 62vh),
+      22rem
+    );
   }
 }
 /* Phone */
@@ -42,7 +45,6 @@
     --gutter: 1rem;
     --nav-height: 4rem;
     --logo-size: 3.625rem;
-    --main-img-shadow: 0.3125rem;
     --card-size: min(18.75rem, 100vw - 2 * var(--gutter));
     --coin-gap: 1.5rem;
   }
@@ -443,40 +445,8 @@ body {
   }
 
   .main-left {
-    .main-img {
-      display: block;
-      width: var(--main-img-size);
-      transition: box-shadow 1s;
-
-      @media (max-width: 900px) {
-        /* the shadow sticks out to the bottom left, so nudge it back to center */
-        margin-left: calc(var(--main-img-shadow) * 4);
-        margin-bottom: calc(var(--main-img-shadow) * 2);
-      }
-      /* box-shadow: rgba(255, 255, 255, 0.4) -5px 5px,
-        rgba(255, 255, 255, 0.3) -10px 10px, rgba(255, 255, 255, 0.2) -15px 15px,
-        rgba(255, 255, 255, 0.1) -20px 20px,
-        rgba(255, 255, 255, 0.05) -25px 25px; */
-      /* box-shadow: var(--black) -10px 10px 0px -3px, var(--white) -10px 10px,
-        var(--black) -20px 20px 0px -3px, var(--white) -20px 20px,
-        var(--black) -30px 30px 0px -3px, var(--white) -30px 30px,
-        var(--black) -40px 40px 0px -3px, var(--white) -40px 40px; */
-    }
-    .main-img-show {
-      --s1: var(--main-img-shadow);
-      --s2: calc(var(--main-img-shadow) * 2);
-      --s3: calc(var(--main-img-shadow) * 3);
-      --s4: calc(var(--main-img-shadow) * 4);
-      --line: calc(var(--main-img-shadow) * -0.3);
-      box-shadow: var(--black) calc(-1 * var(--s1)) var(--s1) 0 var(--line),
-        var(--white) calc(-1 * var(--s1)) var(--s1),
-        var(--black) calc(-1 * var(--s2)) var(--s2) 0 var(--line),
-        var(--white) calc(-1 * var(--s2)) var(--s2),
-        var(--black) calc(-1 * var(--s3)) var(--s3) 0 var(--line),
-        var(--white) calc(-1 * var(--s3)) var(--s3),
-        var(--black) calc(-1 * var(--s4)) var(--s4) 0 var(--line),
-        var(--white) calc(-1 * var(--s4)) var(--s4);
-    }
+    position: relative;
+    isolation: isolate; /* keeps the machine's floor shadow behind it */
   }
   .main-right {
     display: flex;
@@ -553,6 +523,823 @@ body {
     }
   }
 }
+/*  */
+/* SLOT MACHINE (main section) */
+/*  */
+/* Everything in here is in em, and 1em = 1/24 of the cabinet's width, so the
+   whole machine (lights, reels, lever) scales from one number: --slot-w */
+.slot {
+  --chrome: linear-gradient(
+    135deg,
+    #fafafa 0%,
+    #5c5c5c 16%,
+    #e6e6e6 30%,
+    #2e2e2e 48%,
+    #cfcfcf 64%,
+    #4a4a4a 82%,
+    #f2f2f2 100%
+  );
+  --cell: 4.3em; /* height of one symbol on a reel */
+  --marquee-h: 6.4em;
+  --lever-len: 8.2em;
+  /* the lever's pivot is level with the middle of the reels */
+  --pivot: calc(
+    1.3em + 0.45em + 1em + var(--marquee-h) + 0.75em +
+      (var(--cell) * 2.3 + 1.3em) / 2
+  );
+  --chase: 1.05s; /* speed of the chasing lights */
+
+  position: relative;
+  width: 24em;
+  padding: 1.3em 2.9em 0 0; /* room for the top light and the lever */
+  font-size: calc(var(--slot-w) / 24);
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+
+  /* shadow on the floor */
+  &::after {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    left: 1em;
+    right: 3.5em;
+    bottom: -1.4em;
+    height: 2em;
+    background: radial-gradient(closest-side, rgba(0, 0, 0, 0.95), transparent);
+  }
+}
+.slot.is-spinning {
+  --chase: 0.33s;
+}
+.slot-cabinet {
+  position: relative;
+  box-sizing: border-box;
+  width: 24em;
+  padding: 0.45em; /* the chrome trim */
+  border-radius: 3.4em 3.4em 1.4em 1.4em;
+  background: var(--chrome);
+  box-shadow: 0 1.8em 3.5em -0.6em rgba(0, 0, 0, 0.95),
+    0 0 6em rgba(255, 255, 255, 0.08);
+}
+.slot-face {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75em;
+  padding: 1em 0.95em 1.1em;
+  border-radius: 3em 3em 1em 1em;
+  background: radial-gradient(
+      130% 40% at 50% 0%,
+      rgba(255, 255, 255, 0.1),
+      transparent 70%
+    ),
+    repeating-linear-gradient(
+      90deg,
+      rgba(255, 255, 255, 0.02) 0 0.06em,
+      transparent 0.06em 0.2em
+    ),
+    linear-gradient(#151515, #050505);
+  box-shadow: inset 0 0 0 0.1em #000,
+    inset 0 0.2em 0.3em rgba(255, 255, 255, 0.12),
+    inset 0 -1em 2em rgba(0, 0, 0, 0.9);
+}
+
+/* Top sign with the chasing bulbs */
+.slot-marquee {
+  position: relative;
+  box-sizing: border-box;
+  height: var(--marquee-h);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.55em;
+  border-radius: 1.1em;
+  background: radial-gradient(75% 85% at 50% 45%, #2a2a2a, #090909 72%);
+  box-shadow: inset 0 0 0 0.14em #2c2c2c, inset 0 0 0 0.26em #000,
+    inset 0 0 2em rgba(0, 0, 0, 0.9);
+}
+.slot-bulbs {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.slot-bulb {
+  position: absolute;
+  width: 0.52em;
+  height: 0.52em;
+  border-radius: 50%;
+  translate: -50% -50%;
+  background: radial-gradient(
+    circle at 38% 35%,
+    #fff 0 22%,
+    #e6e6e6 48%,
+    #9a9a9a
+  );
+  box-shadow: 0 0 0.2em #fff, 0 0 0.6em rgba(255, 255, 255, 0.75),
+    0 0 1.2em rgba(255, 255, 255, 0.35);
+  /* every 3rd bulb is lit, and the lit ones move around (--phase is 0, 1 or 2) */
+  animation: bulb-chase var(--chase) steps(1) infinite;
+  animation-delay: calc(var(--phase) * var(--chase) / -3);
+}
+.slot-brand {
+  font-family: "Cinzel", "Times New Roman", serif;
+  font-weight: 900;
+  font-size: 3em;
+  line-height: 1;
+  letter-spacing: 0.12em;
+  padding-left: 0.12em; /* letter-spacing also adds a gap after the last letter */
+  color: #fff;
+  text-shadow: 0 0 0.04em #fff, 0 0 0.15em rgba(255, 255, 255, 0.9),
+    0 0 0.4em rgba(255, 255, 255, 0.55), 0 0 0.9em rgba(255, 255, 255, 0.35);
+  animation: neon-flicker 7s infinite;
+}
+.slot-tagline {
+  font-size: 0.66em;
+  letter-spacing: 0.3em;
+  padding-left: 0.3em;
+  white-space: nowrap;
+  color: #a6a6a6;
+}
+
+/* Reels */
+.slot-window {
+  position: relative;
+  display: flex;
+  gap: 0.3em;
+  padding: 0.3em;
+  border: 0.35em solid transparent;
+  border-radius: 0.9em;
+  background: linear-gradient(#030303, #030303) padding-box,
+    var(--chrome) border-box;
+  box-shadow: 0 0.25em 0.6em rgba(0, 0, 0, 0.8), inset 0 0.3em 0.6em #000;
+}
+.slot-reel {
+  position: relative;
+  flex: 1;
+  height: calc(var(--cell) * 2.3);
+  overflow: hidden;
+  border-radius: 0.3em;
+  background: linear-gradient(
+    #7a7a7a,
+    #e6e6e6 20%,
+    #fff 42%,
+    #fff 58%,
+    #e6e6e6 80%,
+    #7a7a7a
+  );
+  transition: box-shadow 0.3s;
+
+  /* shading that makes the strip look wrapped around a drum */
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: linear-gradient(
+        rgba(0, 0, 0, 0.78),
+        rgba(0, 0, 0, 0.18) 26%,
+        transparent 40%,
+        transparent 60%,
+        rgba(0, 0, 0, 0.18) 74%,
+        rgba(0, 0, 0, 0.78)
+      ),
+      linear-gradient(
+        90deg,
+        rgba(0, 0, 0, 0.25),
+        transparent 15%,
+        transparent 85%,
+        rgba(0, 0, 0, 0.25)
+      );
+  }
+}
+.slot-strip {
+  /* a resting strip has 3 symbols, and the middle one sits on the payline */
+  margin-top: calc(var(--cell) * -0.35);
+}
+.slot-cell {
+  height: var(--cell);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #0a0a0a;
+
+  img {
+    display: block;
+    width: 4.4em;
+    pointer-events: none;
+  }
+  svg {
+    width: 2.9em;
+    height: 2.9em;
+    fill: currentColor;
+  }
+}
+.sym-7 {
+  font-family: "Cinzel", "Times New Roman", serif;
+  font-weight: 900;
+  font-size: 3.6em;
+  line-height: 1;
+  text-shadow: 0.05em 0.05em 0 #b5b5b5;
+}
+.sym-bar {
+  font-family: "Cinzel", "Times New Roman", serif;
+  font-weight: 900;
+  font-size: 1.15em;
+  letter-spacing: 0.12em;
+  padding: 0.4em 0.5em 0.4em 0.62em;
+  border-radius: 0.25em;
+  color: #fff;
+  background: #0a0a0a;
+  box-shadow: inset 0 0 0 0.14em #0a0a0a, inset 0 0 0 0.24em #fff;
+}
+.sym-suit {
+  font-family: "Segoe UI Symbol", "Apple Symbols", "DejaVu Sans", serif;
+  font-size: 3.3em;
+  line-height: 1;
+}
+.slot-payline {
+  position: absolute;
+  z-index: 1;
+  left: 0;
+  right: 0;
+  top: 50%;
+  height: 0.07em;
+  translate: 0 -50%;
+  background: rgba(0, 0, 0, 0.3);
+  pointer-events: none;
+
+  /* the arrows on the chrome frame */
+  &::before,
+  &::after {
+    content: "";
+    position: absolute;
+    top: 50%;
+    translate: 0 -50%;
+    border-block: 0.4em solid transparent;
+    filter: drop-shadow(0 0 0.2em #fff);
+  }
+  &::before {
+    left: -0.45em;
+    border-left: 0.5em solid #fff;
+  }
+  &::after {
+    right: -0.45em;
+    border-right: 0.5em solid #fff;
+  }
+}
+.slot-glass {
+  position: absolute;
+  z-index: 2;
+  inset: 0;
+  overflow: hidden;
+  border-radius: 0.55em;
+  pointer-events: none;
+  background: linear-gradient(
+    165deg,
+    rgba(255, 255, 255, 0.24),
+    rgba(255, 255, 255, 0.06) 36%,
+    transparent 37%
+  );
+
+  /* a shine that slides across the glass now and then */
+  &::after {
+    content: "";
+    position: absolute;
+    top: -20%;
+    bottom: -20%;
+    left: -40%;
+    width: 30%;
+    background: linear-gradient(
+      100deg,
+      transparent,
+      rgba(255, 255, 255, 0.4),
+      transparent
+    );
+    animation: glass-sweep 7s ease-in-out infinite;
+  }
+}
+
+/* LED screen */
+.slot-display {
+  position: relative;
+  height: 2.5em;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  border-radius: 0.55em;
+  background: radial-gradient(90% 120% at 50% 50%, #111, #020202);
+  box-shadow: inset 0 0 0 0.12em #272727, inset 0 0.25em 0.6em #000,
+    0 0.08em 0 rgba(255, 255, 255, 0.1);
+
+  /* the LED dots */
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: radial-gradient(
+        circle,
+        transparent 0.04em,
+        rgba(0, 0, 0, 0.55) 0.065em
+      )
+      0 0 / 0.16em 0.16em;
+  }
+}
+.slot-display.is-ticker {
+  justify-content: flex-start;
+}
+.slot-msg {
+  display: flex;
+  flex: none;
+  white-space: nowrap;
+  font-family: "VT323", ui-monospace, monospace;
+  font-size: 1.75em;
+  line-height: 1;
+  letter-spacing: 0.06em;
+  color: #f5f5f5;
+  text-shadow: 0 0 0.12em #fff, 0 0 0.4em rgba(255, 255, 255, 0.65);
+
+  span {
+    font-family: inherit;
+    padding-right: 2.5em;
+  }
+}
+.slot-display.is-ticker .slot-msg {
+  animation: ticker 16s linear infinite;
+}
+
+/* Buttons and counters */
+.slot-deck {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 0.6em;
+}
+.slot-stat {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.3em;
+
+  span {
+    font-size: 0.66em;
+    letter-spacing: 0.3em;
+    padding-left: 0.3em;
+    color: #8c8c8c;
+  }
+  b {
+    font-family: "VT323", ui-monospace, monospace;
+    font-weight: 400;
+    font-size: 1.7em;
+    line-height: 1;
+    padding: 0.1em 0.4em 0;
+    border-radius: 0.15em;
+    color: #f5f5f5;
+    background: #020202;
+    box-shadow: inset 0 0 0 0.07em #2a2a2a;
+    text-shadow: 0 0 0.12em #fff, 0 0 0.35em rgba(255, 255, 255, 0.55);
+  }
+}
+.slot-spin {
+  position: relative;
+  font-family: "Cinzel", "Times New Roman", serif;
+  font-weight: 900;
+  font-size: 1.1em;
+  letter-spacing: 0.25em;
+  padding: 0.7em 1.35em 0.7em 1.6em;
+  border: 0;
+  border-radius: 99em;
+  color: #0a0a0a;
+  background: radial-gradient(120% 160% at 50% 0%, #fff, #e0e0e0 40%, #999);
+  box-shadow: 0 0.28em 0 #3a3a3a, 0 0.5em 0.9em rgba(0, 0, 0, 0.85),
+    inset 0 -0.18em 0.3em rgba(0, 0, 0, 0.2);
+  cursor: pointer;
+  transition: translate 0.08s, box-shadow 0.08s;
+
+  /* "press me" glow */
+  &::before {
+    content: "";
+    position: absolute;
+    inset: -0.25em;
+    z-index: -1;
+    border-radius: inherit;
+    box-shadow: 0 0 1.3em rgba(255, 255, 255, 0.55);
+    animation: spin-glow 1.8s ease-in-out infinite;
+  }
+  &:active {
+    translate: 0 0.22em;
+    box-shadow: 0 0.06em 0 #3a3a3a, 0 0.2em 0.4em rgba(0, 0, 0, 0.85),
+      inset 0 -0.18em 0.3em rgba(0, 0, 0, 0.2);
+  }
+  &:focus-visible {
+    outline: 0.12em solid #fff;
+    outline-offset: 0.3em;
+  }
+}
+.slot.is-spinning .slot-spin {
+  cursor: default;
+
+  &::before {
+    animation: none;
+    opacity: 0;
+  }
+}
+.slot-tray {
+  height: 1.8em;
+  margin: 0.15em 3.2em 0;
+  border: 0.22em solid transparent;
+  border-radius: 0.5em 0.5em 1.1em 1.1em;
+  background: linear-gradient(#000 40%, #1c1c1c) padding-box,
+    var(--chrome) border-box;
+  box-shadow: inset 0 0.5em 0.7em #000, 0 0.3em 0.6em rgba(0, 0, 0, 0.6);
+}
+
+/* The light on top, flashes on a win */
+.slot-candle {
+  position: absolute;
+  z-index: 1;
+  top: 0;
+  left: 12em;
+  width: 3.6em;
+  height: 1.75em;
+  translate: -50% 0;
+  border-radius: 1.8em 1.8em 0.2em 0.2em / 1.75em 1.75em 0.2em 0.2em;
+  color: #555;
+  background: radial-gradient(70% 90% at 50% 90%, #3a3a3a, #0c0c0c 75%);
+  box-shadow: inset 0 0.12em 0.2em rgba(255, 255, 255, 0.25),
+    inset 0 0 0 0.1em #4a4a4a;
+
+  /* chrome base */
+  &::before {
+    content: "";
+    position: absolute;
+    left: -0.4em;
+    right: -0.4em;
+    bottom: -0.2em;
+    height: 0.5em;
+    border-radius: 0.25em;
+    background: var(--chrome);
+  }
+  &::after {
+    content: "\2660";
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    padding-top: 0.15em;
+    font-family: "Segoe UI Symbol", "Apple Symbols", "DejaVu Sans", serif;
+    font-size: 1.1em;
+  }
+}
+
+/* Lever. --pull goes 0 (up) to 1 (all the way down), set by script.js */
+.slot-lever-mount {
+  position: absolute;
+  z-index: 1;
+  left: 23.6em;
+  top: calc(var(--pivot) - 1.9em);
+  width: 2.9em;
+  height: 3.8em;
+  border-radius: 0.3em 1.3em 1.3em 0.3em;
+  background: linear-gradient(
+    #f5f5f5,
+    #8a8a8a 30%,
+    #e8e8e8 52%,
+    #4a4a4a 78%,
+    #9a9a9a
+  );
+  box-shadow: 0 0.4em 0.8em rgba(0, 0, 0, 0.8),
+    inset 0 0 0 0.08em rgba(0, 0, 0, 0.35);
+}
+.slot-lever {
+  --pull: 0;
+  --pop: 0; /* 1 halfway down, when the knob is closest to you */
+  position: absolute;
+  left: 24em;
+  top: calc(var(--pivot) - var(--lever-len) - 1.2em);
+  width: 2.9em;
+  height: calc(var(--lever-len) + 1.2em);
+  padding: 0;
+  border: 0;
+  background: none;
+  font-size: inherit; /* buttons don't inherit it by default */
+  cursor: grab;
+  touch-action: none; /* dragging it shouldn't scroll the page */
+
+  &:active {
+    cursor: grabbing;
+  }
+  &:focus-visible {
+    outline: none;
+
+    .slot-lever-knob {
+      outline: 0.12em solid #fff;
+      outline-offset: 0.25em;
+    }
+  }
+}
+.slot-lever-rod {
+  position: absolute;
+  z-index: 2;
+  left: 50%;
+  bottom: 0;
+  width: 0.55em;
+  height: var(--lever-len);
+  margin-left: -0.275em;
+  border-radius: 0.3em;
+  background: linear-gradient(90deg, #4a4a4a, #f5f5f5 35%, #c4c4c4 60%, #3a3a3a);
+  transform-origin: 50% 100%;
+  transform: scaleY(calc(1 - 2 * var(--pull)));
+}
+.slot-lever-knob {
+  position: absolute;
+  z-index: 4;
+  left: 50%;
+  top: 0;
+  width: 2.4em;
+  height: 2.4em;
+  margin-left: -1.2em;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle at 34% 30%,
+    #fff 0,
+    #a8a8a8 10%,
+    #2c2c2c 36%,
+    #000 68%
+  );
+  box-shadow: 0 0.35em 0.7em rgba(0, 0, 0, 0.85),
+    inset -0.2em -0.3em 0.5em rgba(255, 255, 255, 0.1),
+    0 0 1em rgba(255, 255, 255, 0.12);
+  transform: translateY(calc(var(--pull) * 2 * var(--lever-len)))
+    scale(calc(1 + var(--pop) * 0.35));
+  transition: box-shadow 0.3s;
+}
+.slot-lever-hub {
+  position: absolute;
+  z-index: 3;
+  left: 25.45em;
+  top: var(--pivot);
+  width: 1.3em;
+  height: 1.3em;
+  translate: -50% -50%;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle at 38% 32%,
+    #fff,
+    #b8b8b8 35%,
+    #555 75%,
+    #2a2a2a
+  );
+  box-shadow: 0 0.15em 0.3em rgba(0, 0, 0, 0.7);
+  pointer-events: none;
+}
+@media (hover: hover) {
+  .slot-lever:hover .slot-lever-knob {
+    box-shadow: 0 0.35em 0.7em rgba(0, 0, 0, 0.85),
+      inset -0.2em -0.3em 0.5em rgba(255, 255, 255, 0.1),
+      0 0 1.6em rgba(255, 255, 255, 0.45);
+  }
+  .slot-spin:hover {
+    filter: brightness(1.08);
+  }
+}
+
+/* For screen readers only */
+.slot-status {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* States, set by script.js */
+.slot.is-off {
+  .slot-bulb {
+    animation: none;
+    opacity: 0.2;
+  }
+  .slot-brand {
+    animation: none;
+    opacity: 0.2;
+    text-shadow: none;
+  }
+  .slot-msg {
+    opacity: 0;
+  }
+}
+.slot.is-booting {
+  .slot-bulb {
+    animation: bulb-on 0.2s steps(1) both;
+    animation-delay: calc(var(--i) * 25ms);
+  }
+  .slot-brand {
+    animation: neon-on 1s steps(1) both;
+  }
+}
+/* the last reel glows while it takes its time, when the first two match */
+.slot.is-tense .slot-reel:nth-child(3) {
+  box-shadow: 0 0 0 0.12em #fff, 0 0 1.2em 0.2em rgba(255, 255, 255, 0.8);
+}
+.slot-reel.is-win .slot-cell:nth-child(2) {
+  animation: cell-win 0.5s steps(1) 7;
+}
+.slot.is-win {
+  .slot-bulb {
+    animation: blink 0.36s steps(1) infinite;
+    animation-delay: calc(var(--alt) * -0.18s);
+  }
+  .slot-candle {
+    animation: candle-flash 0.24s steps(1) infinite;
+  }
+  .slot-payline::before,
+  .slot-payline::after {
+    animation: blink 0.24s steps(1) infinite;
+  }
+}
+.slot.is-win:not(.is-jackpot) .slot-msg {
+  animation: blink 0.5s steps(1) 6;
+}
+.slot.is-jackpot {
+  animation: slot-shake 0.45s 2;
+
+  .slot-brand {
+    animation: blink 0.48s steps(1) infinite;
+  }
+}
+
+/* Coins, chips and suits that fly out of the tray on a win */
+.slot-confetti {
+  position: fixed;
+  inset: 0;
+  z-index: 1800;
+  overflow: hidden;
+  pointer-events: none;
+}
+.slot-particle {
+  position: absolute;
+  display: block;
+  line-height: 1;
+}
+.slot-particle-coin {
+  width: 1em;
+  height: 1em;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle at 35% 30%,
+    #fff,
+    #d4d4d4 30%,
+    #8c8c8c 62%,
+    #efefef 65%,
+    #9a9a9a
+  );
+  box-shadow: 0 0 0.35em rgba(255, 255, 255, 0.55),
+    inset 0 0 0 0.08em rgba(0, 0, 0, 0.25);
+}
+.slot-particle-suit {
+  font-family: "Segoe UI Symbol", "Apple Symbols", "DejaVu Sans", serif;
+  color: #fff;
+  text-shadow: 0 0 0.2em rgba(255, 255, 255, 0.8);
+}
+.slot-particle-chip {
+  width: 1.4em;
+  height: 1.4em;
+  filter: drop-shadow(0 0.1em 0.2em rgba(0, 0, 0, 0.6));
+}
+
+@keyframes bulb-chase {
+  0% {
+    opacity: 1;
+  }
+  33.333% {
+    opacity: 0.22;
+  }
+}
+@keyframes blink {
+  0% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.15;
+  }
+}
+@keyframes bulb-on {
+  from {
+    opacity: 0.2;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes neon-flicker {
+  0%,
+  86%,
+  88.5%,
+  91%,
+  100% {
+    opacity: 1;
+  }
+  87%,
+  90% {
+    opacity: 0.55;
+  }
+}
+@keyframes neon-on {
+  0% {
+    opacity: 0.2;
+  }
+  20% {
+    opacity: 1;
+  }
+  28% {
+    opacity: 0.25;
+  }
+  46% {
+    opacity: 1;
+  }
+  52% {
+    opacity: 0.3;
+  }
+  60%,
+  100% {
+    opacity: 1;
+  }
+}
+@keyframes glass-sweep {
+  0%,
+  70% {
+    transform: translateX(0) skewX(-15deg);
+  }
+  100% {
+    transform: translateX(480%) skewX(-15deg);
+  }
+}
+@keyframes cell-win {
+  0% {
+    background: #fff;
+    filter: invert(1);
+  }
+  50% {
+    background: transparent;
+    filter: none;
+  }
+}
+@keyframes ticker {
+  to {
+    transform: translateX(-50%);
+  }
+}
+@keyframes spin-glow {
+  0%,
+  100% {
+    opacity: 0.25;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+@keyframes candle-flash {
+  0% {
+    color: #000;
+    background: radial-gradient(70% 90% at 50% 90%, #fff, #d0d0d0 75%);
+    box-shadow: 0 0 1em #fff, 0 0 2.5em rgba(255, 255, 255, 0.6);
+  }
+  50% {
+    color: #555;
+    background: radial-gradient(70% 90% at 50% 90%, #3a3a3a, #0c0c0c 75%);
+    box-shadow: inset 0 0 0 0.1em #4a4a4a;
+  }
+}
+@keyframes slot-shake {
+  0%,
+  100% {
+    translate: 0;
+  }
+  20% {
+    translate: -0.12em 0;
+  }
+  40% {
+    translate: 0.12em 0;
+  }
+  60% {
+    translate: -0.08em 0;
+  }
+  80% {
+    translate: 0.06em 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .slot,
+  .slot *,
+  .slot *::before,
+  .slot *::after {
+    animation: none !important;
+  }
+}
+
 /*  */
 /* MEMBERS */
 /*  */
@@ -683,6 +1470,73 @@ body {
         letter-spacing: 0.03125rem;
       }
     }
+  }
+}
+/* DEALING THE CARDS. script.js deals them face down the first time you scroll
+   to them, then flips them over one by one */
+.member-members.is-dealing .member-container:not(.is-dealt) {
+  opacity: 0;
+}
+.member-container.is-flying {
+  position: relative;
+  z-index: 5; /* fly over the cards already on the table */
+}
+/* how high a card is in the air (1) or on the table (0), for its shadow */
+@property --lift {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 0;
+}
+/* the back of a playing card, only there while it's being dealt */
+.member-cover {
+  --u: calc(var(--card-size) / 300); /* 1px on a 300px wide card */
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  border: calc(var(--u) * 9) solid #f4f4f4;
+  border-radius: 0.75rem;
+  background: repeating-linear-gradient(
+      45deg,
+      rgba(255, 255, 255, 0.16) 0 1px,
+      transparent 1px calc(var(--u) * 12)
+    ),
+    repeating-linear-gradient(
+      -45deg,
+      rgba(255, 255, 255, 0.16) 0 1px,
+      transparent 1px calc(var(--u) * 12)
+    ),
+    #0b0b0b;
+  box-shadow: inset 0 0 0 calc(var(--u) * 3) #0b0b0b,
+    inset 0 0 0 calc(var(--u) * 4.5) rgba(255, 255, 255, 0.7),
+    0 calc(0.5rem + var(--lift) * 2rem) calc(1.25rem + var(--lift) * 2rem)
+      rgba(0, 0, 0, 0.6);
+  backface-visibility: hidden;
+
+  /* the round badge in the middle */
+  &::before {
+    content: "";
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 46%;
+    aspect-ratio: 1;
+    translate: -50% -50%;
+    border-radius: 50%;
+    background: #0b0b0b;
+    box-shadow: 0 0 0 calc(var(--u) * 3) #f4f4f4,
+      0 0 0 calc(var(--u) * 7) #0b0b0b,
+      0 0 0 calc(var(--u) * 8) rgba(255, 255, 255, 0.6);
+  }
+  &::after {
+    content: "\2660\FE0E";
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    font-family: "Segoe UI Symbol", "Apple Symbols", "DejaVu Sans", serif;
+    font-size: calc(var(--u) * 64);
+    line-height: 1;
+    color: #f4f4f4;
   }
 }
 /*  */

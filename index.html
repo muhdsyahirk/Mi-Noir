@@ -5,6 +5,13 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Mi-Noir</title>
     <link rel="icon" href="./img/Logo.png" />
+    <!-- Cinzel = the logo's font, VT323 = the slot machine's LED screen -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=VT323&display=swap"
+    />
     <link rel="stylesheet" href="./style.css" />
     <script src="./script.js" defer></script>
     <!-- <script src="https://cdn.tailwindcss.com"></script> -->
@@ -69,12 +76,46 @@
     <!-- MAIN -->
     <div id="main" class="section section-main">
       <div class="main-left">
-        <img
-          src="./img/Mi-Noir.png"
-          alt="Mi-Noir"
-          width="400px"
-          class="main-img"
-        />
+        <!-- SLOT MACHINE. The reels, lights and lever are run by script.js -->
+        <div class="slot is-off">
+          <div class="slot-cabinet">
+            <div class="slot-face">
+              <div class="slot-marquee">
+                <div class="slot-bulbs" aria-hidden="true"></div>
+                <p class="slot-brand">MI-NOIR</p>
+                <p class="slot-tagline">&#9733; THE HOUSE ALWAYS WINS &#9733;</p>
+              </div>
+              <div class="slot-window" aria-hidden="true">
+                <div class="slot-reel"><div class="slot-strip"></div></div>
+                <div class="slot-reel"><div class="slot-strip"></div></div>
+                <div class="slot-reel"><div class="slot-strip"></div></div>
+                <div class="slot-payline"></div>
+                <div class="slot-glass"></div>
+              </div>
+              <div class="slot-display" aria-hidden="true">
+                <p class="slot-msg"></p>
+              </div>
+              <div class="slot-deck">
+                <div class="slot-stat">
+                  <span>FLAGS</span><b class="slot-flags">00</b>
+                </div>
+                <button type="button" class="slot-spin">SPIN</button>
+                <div class="slot-stat">
+                  <span>TRIES</span><b class="slot-tries">00</b>
+                </div>
+              </div>
+              <div class="slot-tray"></div>
+            </div>
+          </div>
+          <div class="slot-candle" aria-hidden="true"></div>
+          <div class="slot-lever-mount" aria-hidden="true"></div>
+          <button type="button" class="slot-lever" aria-label="Pull the lever">
+            <span class="slot-lever-rod"></span>
+            <span class="slot-lever-knob"></span>
+          </button>
+          <div class="slot-lever-hub" aria-hidden="true"></div>
+          <p class="slot-status" role="status"></p>
+        </div>
       </div>
       <div class="main-right">
         <div class="main-right-top">
