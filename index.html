@@ -4,17 +4,27 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Mi-Noir</title>
+    <meta
+      name="description"
+      content="Mi-Noir: a four-person Capture The Flag team, formed in December 2024."
+    />
     <link rel="icon" href="./img/Logo.png" />
-    <!-- Cinzel = the logo's font, VT323 = the slot machine's LED screen -->
+    <!-- Instrument Serif = the big words, JetBrains Mono = the small ones,
+         Cinzel = the printing on the chips and the slot machine, VT323 = its screen -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
       rel="stylesheet"
-      href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=VT323&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=VT323&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;700&display=swap"
     />
+    <link rel="stylesheet" href="./chip.css" />
     <link rel="stylesheet" href="./style.css" />
+    <!-- lets the CSS hide things that script.js animates in -->
+    <script>
+      document.documentElement.classList.add("js");
+    </script>
+    <script src="./chip.js" defer></script>
     <script src="./script.js" defer></script>
-    <!-- <script src="https://cdn.tailwindcss.com"></script> -->
     <script
       src="https://kit.fontawesome.com/ec08b82533.js"
       crossorigin="anonymous"
@@ -22,61 +32,78 @@
   </head>
   <body>
     <!-- NAV -->
-    <nav>
-      <div class="nav-container">
-        <ul class="nav-menu">
-          <li><a href="#members">LINE-UP</a></li>
-          <li>
-            <a href="#main"
-              ><img src="./img/Logo.png" alt="MI-NOIR" width="70px"
-            /></a>
-          </li>
-          <li class="ctfs-menu-item">
-            <a href="#ctfs" class="ctfs-nav-link">CTFS</a>
-            <div class="ctfs-dropdown">
-              <a href="./ctf/dawgctf.html" class="ctf-item" data-index="0">
-                <span class="ctf-badge">01</span>
-                <span class="ctf-name">DawgCTF</span>
-                <span class="ctf-year">2025</span>
-                <i class="fa-solid fa-arrow-right"></i>
-              </a>
-              <a href="./ctf/l3akctf.html" class="ctf-item" data-index="1">
-                <span class="ctf-badge">02</span>
-                <span class="ctf-name">L3akCTF</span>
-                <span class="ctf-year">2025</span>
-                <i class="fa-solid fa-arrow-right"></i>
-              </a>
-              <a
-                href="./ctf/umdctf/umdctf.html"
-                target="_blank"
-                class="ctf-item"
-                data-index="2"
-              >
-                <span class="ctf-badge">03</span>
-                <span class="ctf-name">UMDCTF</span>
-                <span class="ctf-year">2025</span>
-                <i class="fa-solid fa-arrow-right"></i>
-              </a>
-              <a
-                href="https://oceanwarranty.com/posts/GlacierCTF/"
-                target="_blank"
-                class="ctf-item"
-                data-index="3"
-              >
-                <span class="ctf-badge">04</span>
-                <span class="ctf-name">GlacierCTF</span>
-                <span class="ctf-year">2025</span>
-                <i class="fa-solid fa-arrow-right"></i>
-              </a>
-            </div>
-          </li>
-        </ul>
-      </div>
+    <nav class="nav">
+      <a class="nav-logo" href="#main">
+        <img src="./img/Logo-white.png" alt="Mi-Noir" width="405" height="297" />
+      </a>
+      <ul class="nav-links">
+        <li><a href="#members"><span>01</span>Line-up</a></li>
+        <li class="ctfs-menu-item">
+          <a href="#ctfs" class="ctfs-nav-link"><span>02</span>CTFs</a>
+          <div class="ctfs-dropdown">
+            <a href="#ctfs" class="ctf-item">
+              <span class="ctf-name">DawgCTF</span>
+              <span class="ctf-year">2025</span>
+              <span class="ctf-go">&rarr;</span>
+            </a>
+            <a href="#ctfs" class="ctf-item">
+              <span class="ctf-name">L3akCTF</span>
+              <span class="ctf-year">2025</span>
+              <span class="ctf-go">&rarr;</span>
+            </a>
+            <a href="./ctf/umdctf/umdctf.html" target="_blank" class="ctf-item">
+              <span class="ctf-name">UMDCTF</span>
+              <span class="ctf-year">2025</span>
+              <span class="ctf-go">writeup &nearr;</span>
+            </a>
+            <a
+              href="https://oceanwarranty.com/posts/GlacierCTF/"
+              target="_blank"
+              class="ctf-item"
+            >
+              <span class="ctf-name">GlacierCTF</span>
+              <span class="ctf-year">2025</span>
+              <span class="ctf-go">writeup &nearr;</span>
+            </a>
+          </div>
+        </li>
+        <li class="nav-cta">
+          <a href="https://ctftime.org/team/380574" target="_blank">CTFtime &nearr;</a>
+        </li>
+      </ul>
     </nav>
-    <!-- MAIN -->
-    <div id="main" class="section section-main">
-      <div class="main-left">
-        <!-- SLOT MACHINE. The reels, lights and lever are run by script.js -->
+
+    <!-- MAIN: the dictionary entry, and the slot machine -->
+    <header id="main" class="section hero">
+      <div class="hero-text">
+        <p class="badge reveal"><span class="badge-dot"></span>4 players &middot; est. Dec 2024</p>
+        <h1 class="hero-word reveal" style="--i: 1">mi-<em>noir</em></h1>
+        <p class="hero-say reveal" style="--i: 2">
+          <span>/miː-nwɑː/</span><em>adjective</em>
+        </p>
+        <div class="hero-def reveal" style="--i: 3">
+          <p class="def">
+            <span class="def-n">1.</span>French phrase that translates to
+            <span class="u">medium-dark</span>.
+          </p>
+          <p class="def-ex">&ldquo;That thing looks mi-noir&rdquo;</p>
+        </div>
+        <div class="hero-noun reveal" style="--i: 4">
+          <p class="hero-pos">noun</p>
+          <p>
+            A four-person team formed in December 2024, specializing in
+            <span class="u">Capture The Flag</span> competitions and the
+            <span class="u">darkest corners</span> of digital challenges.
+          </p>
+        </div>
+        <div class="hero-cta reveal" style="--i: 5">
+          <a class="btn btn-solid" href="#members">Meet the line-up</a>
+          <a class="btn" href="https://ctftime.org/team/380574" target="_blank">CTFtime &nearr;</a>
+        </div>
+      </div>
+
+      <!-- SLOT MACHINE. The reels, lights and lever are run by script.js -->
+      <div class="slot-stand reveal" style="--i: 3">
         <div class="slot is-off">
           <div class="slot-cabinet">
             <div class="slot-face">
@@ -117,59 +144,23 @@
           <p class="slot-status" role="status"></p>
         </div>
       </div>
-      <div class="main-right">
-        <div class="main-right-top">
-          <p class="mi-noir-main-title">MI-NOIR</p>
-          <p class="mi-noir-phonetic-spelling">/miː-nwɑː/</p>
-        </div>
-        <div class="main-right-bot">
-          <div class="mi-noir-definition">
-            <p class="mi-noir-pos">Adjective</p>
-            <p class="mi-noir-real-definition">
-              1. French phrase that translates to
-              <span class="text-underline">medium-dark</span>.
-            </p>
-            <p class="mi-noir-definition-ex">"That thing looks mi-noir"</p>
-          </div>
-          <div class="mi-noir-definition">
-            <p class="mi-noir-pos">Noun</p>
-            <p class="mi-noir-real-definition">
-              1. Formed in December 2024, Mi-Noir is a formidable four-person
-              team specializing in
-              <span class="text-underline">Capture The Flag</span>
-              (CTF) competitions,
-            </p>
-            <p class="mi-noir-definition-ex">
-              "quickly establishing themselves as sharp operators in the
-              cybersecurity arena."
-            </p>
-            <p class="mi-noir-real-definition">
-              2. Focused on navigating the
-              <span class="text-underline">darkest corners</span>
-              of digital challenges,
-            </p>
-            <p class="mi-noir-definition-ex">
-              "the group combines diverse technical expertise to exploit
-              vulnerabilities and solve complex hacking puzzles."
-            </p>
-          </div>
-          <div class="mi-noir-ctftime">
-            <a target="_blank" href="https://ctftime.org/team/380574"
-              ><i class="fa-solid fa-arrow-up-right-from-square"></i> Mi-Noir
-              CTFtime</a
-            >
-          </div>
-        </div>
+
+      <a class="scroll-hint" href="#members" aria-label="Scroll to the line-up">scroll</a>
+    </header>
+
+    <!-- MEMBERS: dealt face down, then flipped (script.js). Hover or tap one
+         to turn it over. -->
+    <section id="members" class="section section-members">
+      <div class="section-head reveal">
+        <p class="label">01 &mdash; Line-up</p>
+        <h2>Four players, <em>one table.</em></h2>
+        <p class="section-sub">Hover a card, or tap it, to turn it over.</p>
       </div>
-    </div>
-    <!-- MEMBERS -->
-    <div id="members" class="section section-members">
-      <div class="member-title"><p>LINE-UP</p></div>
       <div class="member-members">
         <div class="member-container">
           <div class="member-inner">
             <div class="member-front">
-              <img src="./img/kude.png" alt="KudeGulong" width="300px" />
+              <img src="./img/kude.png" alt="KudeGulong" width="358" height="500" />
             </div>
             <div class="member-back">
               <div class="member-back-inner">
@@ -199,7 +190,7 @@
         <div class="member-container">
           <div class="member-inner">
             <div class="member-front">
-              <img src="./img/ocean.png" alt="OceanWarranty" width="300px" />
+              <img src="./img/ocean.png" alt="OceanWarranty" width="358" height="500" />
             </div>
             <div class="member-back">
               <div class="member-back-inner">
@@ -231,7 +222,7 @@
         <div class="member-container">
           <div class="member-inner">
             <div class="member-front">
-              <img src="./img/qs.png" alt="Qs18" width="300px" />
+              <img src="./img/qs.png" alt="Qs18" width="358" height="500" />
             </div>
             <div class="member-back">
               <div class="member-back-inner">
@@ -263,7 +254,7 @@
         <div class="member-container">
           <div class="member-inner">
             <div class="member-front">
-              <img src="./img/death.png" alt="DeathOfLarenuf" width="300px" />
+              <img src="./img/death.png" alt="DeathOfLarenuf" width="358" height="500" />
             </div>
             <div class="member-back">
               <div class="member-back-inner">
@@ -291,1110 +282,62 @@
           </div>
         </div>
       </div>
-    </div>
-    <!-- CTFS -->
-    <div id="ctfs" class="section section-ctfs">
-      <div class="ctfs-title"><p>CTFS PARTICIPATION</p></div>
-      <div class="ctfs-container">
-        <div class="ctfs-container-group">
-          <div class="ctfs-list">
-            <div class="ctf-inner">
-              <div class="ctf-thickness">
-                <i
-                  style="background-image: url(&quot;./img/CTF-Dawg.png&quot;)"
-                ></i>
-                <i
-                  style="background-image: url(&quot;./img/CTF-Dawg.png&quot;)"
-                ></i>
-                <i
-                  style="background-image: url(&quot;./img/CTF-Dawg.png&quot;)"
-                ></i>
-                <i
-                  style="background-image: url(&quot;./img/CTF-Dawg.png&quot;)"
-                ></i>
-                <i
-                  style="background-image: url(&quot;./img/CTF-Dawg.png&quot;)"
-                ></i>
-                <i
-                  style="background-image: url(&quot;./img/CTF-Dawg.png&quot;)"
-                ></i>
-                <i
-                  style="background-image: url(&quot;./img/CTF-Dawg.png&quot;)"
-                ></i>
-                <i
-                  style="background-image: url(&quot;./img/CTF-Dawg.png&quot;)"
-                ></i>
-                <i
-                  style="background-image: url(&quot;./img/CTF-Dawg.png&quot;)"
-                ></i>
-                <i
-                  style="background-image: url(&quot;./img/CTF-Dawg.png&quot;)"
-                ></i>
-                <i
-                  style="background-image: url(&quot;./img/CTF-Dawg.png&quot;)"
-                ></i>
-                <i
-                  style="background-image: url(&quot;./img/CTF-Dawg.png&quot;)"
-                ></i>
-                <i
-                  style="background-image: url(&quot;./img/CTF-Dawg.png&quot;)"
-                ></i>
-                <i
-                  style="background-image: url(&quot;./img/CTF-Dawg.png&quot;)"
-                ></i>
-                <i
-                  style="background-image: url(&quot;./img/CTF-Dawg.png&quot;)"
-                ></i>
-                <i
-                  style="background-image: url(&quot;./img/CTF-Dawg.png&quot;)"
-                ></i>
-                <i
-                  style="background-image: url(&quot;./img/CTF-Dawg.png&quot;)"
-                ></i>
-                <i
-                  style="background-image: url(&quot;./img/CTF-Dawg.png&quot;)"
-                ></i>
-                <i
-                  style="background-image: url(&quot;./img/CTF-Dawg.png&quot;)"
-                ></i>
-              </div>
-              <div class="ctf-front">
-                <img src="./img/CTF-Dawg.png" alt="DawgCTF" width="325px" />
-              </div>
-              <div class="ctf-back">
-                <div class="ctf-back-inner">
-                  <div class="ctf-year"><p>2025</p></div>
-                  <div class="ctf-name"><p>DawgCTF</p></div>
-                  <div class="ctf-placement"><p>68 out of 760 teams</p></div>
-                  <div class="ctf-writeup">
-                    <a href="#"
-                      ><i class="fa-solid fa-arrow-up-right-from-square"></i>
-                      Writeup</a
-                    >
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-          <div class="ctfs-list">
-            <div class="ctf-inner">
-              <div class="ctf-thickness">
-                <i
-                  style="background-image: url(&quot;./img/CTF-L3ak.png&quot;)"
-                ></i>
-                <i
-                  style="background-image: url(&quot;./img/CTF-L3ak.png&quot;)"
-                ></i>
-                <i
-                  style="background-image: url(&quot;./img/CTF-L3ak.png&quot;)"
-                ></i>
-                <i
-                  style="background-image: url(&quot;./img/CTF-L3ak.png&quot;)"
-                ></i>
-                <i
-                  style="background-image: url(&quot;./img/CTF-L3ak.png&quot;)"
-                ></i>
-                <i
-                  style="background-image: url(&quot;./img/CTF-L3ak.png&quot;)"
-                ></i>
-                <i
-                  style="background-image: url(&quot;./img/CTF-L3ak.png&quot;)"
-                ></i>
-                <i
-                  style="background-image: url(&quot;./img/CTF-L3ak.png&quot;)"
-                ></i>
-                <i
-                  style="background-image: url(&quot;./img/CTF-L3ak.png&quot;)"
-                ></i>
-                <i
-                  style="background-image: url(&quot;./img/CTF-L3ak.png&quot;)"
-                ></i>
-                <i
-                  style="background-image: url(&quot;./img/CTF-L3ak.png&quot;)"
-                ></i>
-                <i
-                  style="background-image: url(&quot;./img/CTF-L3ak.png&quot;)"
-                ></i>
-                <i
-                  style="background-image: url(&quot;./img/CTF-L3ak.png&quot;)"
-                ></i>
-                <i
-                  style="background-image: url(&quot;./img/CTF-L3ak.png&quot;)"
-                ></i>
-                <i
-                  style="background-image: url(&quot;./img/CTF-L3ak.png&quot;)"
-                ></i>
-                <i
-                  style="background-image: url(&quot;./img/CTF-L3ak.png&quot;)"
-                ></i>
-                <i
-                  style="background-image: url(&quot;./img/CTF-L3ak.png&quot;)"
-                ></i>
-                <i
-                  style="background-image: url(&quot;./img/CTF-L3ak.png&quot;)"
-                ></i>
-                <i
-                  style="background-image: url(&quot;./img/CTF-L3ak.png&quot;)"
-                ></i>
-              </div>
-              <div class="ctf-front">
-                <img src="./img/CTF-L3ak.png" alt="L3akCTF" width="325px" />
-              </div>
-              <div class="ctf-back">
-                <div class="ctf-back-inner">
-                  <div class="ctf-year"><p>2025</p></div>
-                  <div class="ctf-name"><p>L3akCTF</p></div>
-                  <div class="ctf-placement"><p>233 out of 1587 teams</p></div>
-                  <div class="ctf-writeup">
-                    <a href="#"
-                      ><i class="fa-solid fa-arrow-up-right-from-square"></i>
-                      Writeup</a
-                    >
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-          <div class="ctfs-list">
-            <div class="ctf-inner">
-              <div class="ctf-thickness">
-                <i
-                  style="background-image: url(&quot;./img/CTF-UMD.png&quot;)"
-                ></i>
-                <i
-                  style="background-image: url(&quot;./img/CTF-UMD.png&quot;)"
-                ></i>
-                <i
-                  style="background-image: url(&quot;./img/CTF-UMD.png&quot;)"
-                ></i>
-                <i
-                  style="background-image: url(&quot;./img/CTF-UMD.png&quot;)"
-                ></i>
-                <i
-                  style="background-image: url(&quot;./img/CTF-UMD.png&quot;)"
-                ></i>
-                <i
-                  style="background-image: url(&quot;./img/CTF-UMD.png&quot;)"
-                ></i>
-                <i
-                  style="background-image: url(&quot;./img/CTF-UMD.png&quot;)"
-                ></i>
-                <i
-                  style="background-image: url(&quot;./img/CTF-UMD.png&quot;)"
-                ></i>
-                <i
-                  style="background-image: url(&quot;./img/CTF-UMD.png&quot;)"
-                ></i>
-                <i
-                  style="background-image: url(&quot;./img/CTF-UMD.png&quot;)"
-                ></i>
-                <i
-                  style="background-image: url(&quot;./img/CTF-UMD.png&quot;)"
-                ></i>
-                <i
-                  style="background-image: url(&quot;./img/CTF-UMD.png&quot;)"
-                ></i>
-                <i
-                  style="background-image: url(&quot;./img/CTF-UMD.png&quot;)"
-                ></i>
-                <i
-                  style="background-image: url(&quot;./img/CTF-UMD.png&quot;)"
-                ></i>
-                <i
-                  style="background-image: url(&quot;./img/CTF-UMD.png&quot;)"
-                ></i>
-                <i
-                  style="background-image: url(&quot;./img/CTF-UMD.png&quot;)"
-                ></i>
-                <i
-                  style="background-image: url(&quot;./img/CTF-UMD.png&quot;)"
-                ></i>
-                <i
-                  style="background-image: url(&quot;./img/CTF-UMD.png&quot;)"
-                ></i>
-                <i
-                  style="background-image: url(&quot;./img/CTF-UMD.png&quot;)"
-                ></i>
-              </div>
-              <div class="ctf-front">
-                <img src="./img/CTF-UMD.png" alt="UMDCTF" width="325px" />
-              </div>
-              <div class="ctf-back">
-                <div class="ctf-back-inner">
-                  <div class="ctf-year"><p>2025</p></div>
-                  <div class="ctf-name"><p>UMDCTF</p></div>
-                  <div class="ctf-placement"><p>203 out of 708 teams</p></div>
-                  <div class="ctf-writeup">
-                    <a href="./ctf/umdctf/umdctf.html" target="_blank"
-                      ><i class="fa-solid fa-arrow-up-right-from-square"></i>
-                      Writeup</a
-                    >
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-          <div class="ctfs-list">
-            <div class="ctf-inner">
-              <div class="ctf-thickness">
-                <i
-                  style="
-                    background-image: url(&quot;./img/CTF-Glacier.png&quot;);
-                  "
-                ></i>
-                <i
-                  style="
-                    background-image: url(&quot;./img/CTF-Glacier.png&quot;);
-                  "
-                ></i>
-                <i
-                  style="
-                    background-image: url(&quot;./img/CTF-Glacier.png&quot;);
-                  "
-                ></i>
-                <i
-                  style="
-                    background-image: url(&quot;./img/CTF-Glacier.png&quot;);
-                  "
-                ></i>
-                <i
-                  style="
-                    background-image: url(&quot;./img/CTF-Glacier.png&quot;);
-                  "
-                ></i>
-                <i
-                  style="
-                    background-image: url(&quot;./img/CTF-Glacier.png&quot;);
-                  "
-                ></i>
-                <i
-                  style="
-                    background-image: url(&quot;./img/CTF-Glacier.png&quot;);
-                  "
-                ></i>
-                <i
-                  style="
-                    background-image: url(&quot;./img/CTF-Glacier.png&quot;);
-                  "
-                ></i>
-                <i
-                  style="
-                    background-image: url(&quot;./img/CTF-Glacier.png&quot;);
-                  "
-                ></i>
-                <i
-                  style="
-                    background-image: url(&quot;./img/CTF-Glacier.png&quot;);
-                  "
-                ></i>
-                <i
-                  style="
-                    background-image: url(&quot;./img/CTF-Glacier.png&quot;);
-                  "
-                ></i>
-                <i
-                  style="
-                    background-image: url(&quot;./img/CTF-Glacier.png&quot;);
-                  "
-                ></i>
-                <i
-                  style="
-                    background-image: url(&quot;./img/CTF-Glacier.png&quot;);
-                  "
-                ></i>
-                <i
-                  style="
-                    background-image: url(&quot;./img/CTF-Glacier.png&quot;);
-                  "
-                ></i>
-                <i
-                  style="
-                    background-image: url(&quot;./img/CTF-Glacier.png&quot;);
-                  "
-                ></i>
-                <i
-                  style="
-                    background-image: url(&quot;./img/CTF-Glacier.png&quot;);
-                  "
-                ></i>
-                <i
-                  style="
-                    background-image: url(&quot;./img/CTF-Glacier.png&quot;);
-                  "
-                ></i>
-                <i
-                  style="
-                    background-image: url(&quot;./img/CTF-Glacier.png&quot;);
-                  "
-                ></i>
-                <i
-                  style="
-                    background-image: url(&quot;./img/CTF-Glacier.png&quot;);
-                  "
-                ></i>
-              </div>
-              <div class="ctf-front">
-                <img
-                  src="./img/CTF-Glacier.png"
-                  alt="GlacierCTF"
-                  width="325px"
-                />
-              </div>
-              <div class="ctf-back">
-                <div class="ctf-back-inner">
-                  <div class="ctf-year"><p>2025</p></div>
-                  <div class="ctf-name"><p>GlacierCTF</p></div>
-                  <div class="ctf-placement"><p>198 out of 503 teams</p></div>
-                  <div class="ctf-writeup">
-                    <a
-                      href="https://oceanwarranty.com/posts/GlacierCTF/"
-                      target="_blank"
-                      ><i class="fa-solid fa-arrow-up-right-from-square"></i>
-                      Writeup</a
-                    >
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-        <!-- TO MAKE IT INFINITY -->
-        <div aria-hidden class="ctfs-container-group">
-          <div class="ctfs-list">
-            <div class="ctf-inner">
-              <div class="ctf-thickness">
-                <i
-                  style="background-image: url(&quot;./img/CTF-Dawg.png&quot;)"
-                ></i>
-                <i
-                  style="background-image: url(&quot;./img/CTF-Dawg.png&quot;)"
-                ></i>
-                <i
-                  style="background-image: url(&quot;./img/CTF-Dawg.png&quot;)"
-                ></i>
-                <i
-                  style="background-image: url(&quot;./img/CTF-Dawg.png&quot;)"
-                ></i>
-                <i
-                  style="background-image: url(&quot;./img/CTF-Dawg.png&quot;)"
-                ></i>
-                <i
-                  style="background-image: url(&quot;./img/CTF-Dawg.png&quot;)"
-                ></i>
-                <i
-                  style="background-image: url(&quot;./img/CTF-Dawg.png&quot;)"
-                ></i>
-                <i
-                  style="background-image: url(&quot;./img/CTF-Dawg.png&quot;)"
-                ></i>
-                <i
-                  style="background-image: url(&quot;./img/CTF-Dawg.png&quot;)"
-                ></i>
-                <i
-                  style="background-image: url(&quot;./img/CTF-Dawg.png&quot;)"
-                ></i>
-                <i
-                  style="background-image: url(&quot;./img/CTF-Dawg.png&quot;)"
-                ></i>
-                <i
-                  style="background-image: url(&quot;./img/CTF-Dawg.png&quot;)"
-                ></i>
-                <i
-                  style="background-image: url(&quot;./img/CTF-Dawg.png&quot;)"
-                ></i>
-                <i
-                  style="background-image: url(&quot;./img/CTF-Dawg.png&quot;)"
-                ></i>
-                <i
-                  style="background-image: url(&quot;./img/CTF-Dawg.png&quot;)"
-                ></i>
-                <i
-                  style="background-image: url(&quot;./img/CTF-Dawg.png&quot;)"
-                ></i>
-                <i
-                  style="background-image: url(&quot;./img/CTF-Dawg.png&quot;)"
-                ></i>
-                <i
-                  style="background-image: url(&quot;./img/CTF-Dawg.png&quot;)"
-                ></i>
-                <i
-                  style="background-image: url(&quot;./img/CTF-Dawg.png&quot;)"
-                ></i>
-              </div>
-              <div class="ctf-front">
-                <img src="./img/CTF-Dawg.png" alt="DawgCTF" width="325px" />
-              </div>
-              <div class="ctf-back">
-                <div class="ctf-back-inner">
-                  <div class="ctf-year"><p>2025</p></div>
-                  <div class="ctf-name"><p>DawgCTF</p></div>
-                  <div class="ctf-placement"><p>68 out of 760 teams</p></div>
-                  <div class="ctf-writeup">
-                    <a href="#"
-                      ><i class="fa-solid fa-arrow-up-right-from-square"></i>
-                      Writeup</a
-                    >
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-          <div class="ctfs-list">
-            <div class="ctf-inner">
-              <div class="ctf-thickness">
-                <i
-                  style="background-image: url(&quot;./img/CTF-L3ak.png&quot;)"
-                ></i>
-                <i
-                  style="background-image: url(&quot;./img/CTF-L3ak.png&quot;)"
-                ></i>
-                <i
-                  style="background-image: url(&quot;./img/CTF-L3ak.png&quot;)"
-                ></i>
-                <i
-                  style="background-image: url(&quot;./img/CTF-L3ak.png&quot;)"
-                ></i>
-                <i
-                  style="background-image: url(&quot;./img/CTF-L3ak.png&quot;)"
-                ></i>
-                <i
-                  style="background-image: url(&quot;./img/CTF-L3ak.png&quot;)"
-                ></i>
-                <i
-                  style="background-image: url(&quot;./img/CTF-L3ak.png&quot;)"
-                ></i>
-                <i
-                  style="background-image: url(&quot;./img/CTF-L3ak.png&quot;)"
-                ></i>
-                <i
-                  style="background-image: url(&quot;./img/CTF-L3ak.png&quot;)"
-                ></i>
-                <i
-                  style="background-image: url(&quot;./img/CTF-L3ak.png&quot;)"
-                ></i>
-                <i
-                  style="background-image: url(&quot;./img/CTF-L3ak.png&quot;)"
-                ></i>
-                <i
-                  style="background-image: url(&quot;./img/CTF-L3ak.png&quot;)"
-                ></i>
-                <i
-                  style="background-image: url(&quot;./img/CTF-L3ak.png&quot;)"
-                ></i>
-                <i
-                  style="background-image: url(&quot;./img/CTF-L3ak.png&quot;)"
-                ></i>
-                <i
-                  style="background-image: url(&quot;./img/CTF-L3ak.png&quot;)"
-                ></i>
-                <i
-                  style="background-image: url(&quot;./img/CTF-L3ak.png&quot;)"
-                ></i>
-                <i
-                  style="background-image: url(&quot;./img/CTF-L3ak.png&quot;)"
-                ></i>
-                <i
-                  style="background-image: url(&quot;./img/CTF-L3ak.png&quot;)"
-                ></i>
-                <i
-                  style="background-image: url(&quot;./img/CTF-L3ak.png&quot;)"
-                ></i>
-              </div>
-              <div class="ctf-front">
-                <img src="./img/CTF-L3ak.png" alt="L3akCTF" width="325px" />
-              </div>
-              <div class="ctf-back">
-                <div class="ctf-back-inner">
-                  <div class="ctf-year"><p>2025</p></div>
-                  <div class="ctf-name"><p>L3akCTF</p></div>
-                  <div class="ctf-placement"><p>233 out of 1587 teams</p></div>
-                  <div class="ctf-writeup">
-                    <a href="#"
-                      ><i class="fa-solid fa-arrow-up-right-from-square"></i>
-                      Writeup</a
-                    >
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-          <div class="ctfs-list">
-            <div class="ctf-inner">
-              <div class="ctf-thickness">
-                <i
-                  style="background-image: url(&quot;./img/CTF-UMD.png&quot;)"
-                ></i>
-                <i
-                  style="background-image: url(&quot;./img/CTF-UMD.png&quot;)"
-                ></i>
-                <i
-                  style="background-image: url(&quot;./img/CTF-UMD.png&quot;)"
-                ></i>
-                <i
-                  style="background-image: url(&quot;./img/CTF-UMD.png&quot;)"
-                ></i>
-                <i
-                  style="background-image: url(&quot;./img/CTF-UMD.png&quot;)"
-                ></i>
-                <i
-                  style="background-image: url(&quot;./img/CTF-UMD.png&quot;)"
-                ></i>
-                <i
-                  style="background-image: url(&quot;./img/CTF-UMD.png&quot;)"
-                ></i>
-                <i
-                  style="background-image: url(&quot;./img/CTF-UMD.png&quot;)"
-                ></i>
-                <i
-                  style="background-image: url(&quot;./img/CTF-UMD.png&quot;)"
-                ></i>
-                <i
-                  style="background-image: url(&quot;./img/CTF-UMD.png&quot;)"
-                ></i>
-                <i
-                  style="background-image: url(&quot;./img/CTF-UMD.png&quot;)"
-                ></i>
-                <i
-                  style="background-image: url(&quot;./img/CTF-UMD.png&quot;)"
-                ></i>
-                <i
-                  style="background-image: url(&quot;./img/CTF-UMD.png&quot;)"
-                ></i>
-                <i
-                  style="background-image: url(&quot;./img/CTF-UMD.png&quot;)"
-                ></i>
-                <i
-                  style="background-image: url(&quot;./img/CTF-UMD.png&quot;)"
-                ></i>
-                <i
-                  style="background-image: url(&quot;./img/CTF-UMD.png&quot;)"
-                ></i>
-                <i
-                  style="background-image: url(&quot;./img/CTF-UMD.png&quot;)"
-                ></i>
-                <i
-                  style="background-image: url(&quot;./img/CTF-UMD.png&quot;)"
-                ></i>
-                <i
-                  style="background-image: url(&quot;./img/CTF-UMD.png&quot;)"
-                ></i>
-              </div>
-              <div class="ctf-front">
-                <img src="./img/CTF-UMD.png" alt="UMDCTF" width="325px" />
-              </div>
-              <div class="ctf-back">
-                <div class="ctf-back-inner">
-                  <div class="ctf-year"><p>2025</p></div>
-                  <div class="ctf-name"><p>UMDCTF</p></div>
-                  <div class="ctf-placement"><p>203 out of 708 teams</p></div>
-                  <div class="ctf-writeup">
-                    <a href="./ctf/umdctf/umdctf.html" target="_blank"
-                      ><i class="fa-solid fa-arrow-up-right-from-square"></i>
-                      Writeup</a
-                    >
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-          <div class="ctfs-list">
-            <div class="ctf-inner">
-              <div class="ctf-thickness">
-                <i
-                  style="
-                    background-image: url(&quot;./img/CTF-Glacier.png&quot;);
-                  "
-                ></i>
-                <i
-                  style="
-                    background-image: url(&quot;./img/CTF-Glacier.png&quot;);
-                  "
-                ></i>
-                <i
-                  style="
-                    background-image: url(&quot;./img/CTF-Glacier.png&quot;);
-                  "
-                ></i>
-                <i
-                  style="
-                    background-image: url(&quot;./img/CTF-Glacier.png&quot;);
-                  "
-                ></i>
-                <i
-                  style="
-                    background-image: url(&quot;./img/CTF-Glacier.png&quot;);
-                  "
-                ></i>
-                <i
-                  style="
-                    background-image: url(&quot;./img/CTF-Glacier.png&quot;);
-                  "
-                ></i>
-                <i
-                  style="
-                    background-image: url(&quot;./img/CTF-Glacier.png&quot;);
-                  "
-                ></i>
-                <i
-                  style="
-                    background-image: url(&quot;./img/CTF-Glacier.png&quot;);
-                  "
-                ></i>
-                <i
-                  style="
-                    background-image: url(&quot;./img/CTF-Glacier.png&quot;);
-                  "
-                ></i>
-                <i
-                  style="
-                    background-image: url(&quot;./img/CTF-Glacier.png&quot;);
-                  "
-                ></i>
-                <i
-                  style="
-                    background-image: url(&quot;./img/CTF-Glacier.png&quot;);
-                  "
-                ></i>
-                <i
-                  style="
-                    background-image: url(&quot;./img/CTF-Glacier.png&quot;);
-                  "
-                ></i>
-                <i
-                  style="
-                    background-image: url(&quot;./img/CTF-Glacier.png&quot;);
-                  "
-                ></i>
-                <i
-                  style="
-                    background-image: url(&quot;./img/CTF-Glacier.png&quot;);
-                  "
-                ></i>
-                <i
-                  style="
-                    background-image: url(&quot;./img/CTF-Glacier.png&quot;);
-                  "
-                ></i>
-                <i
-                  style="
-                    background-image: url(&quot;./img/CTF-Glacier.png&quot;);
-                  "
-                ></i>
-                <i
-                  style="
-                    background-image: url(&quot;./img/CTF-Glacier.png&quot;);
-                  "
-                ></i>
-                <i
-                  style="
-                    background-image: url(&quot;./img/CTF-Glacier.png&quot;);
-                  "
-                ></i>
-                <i
-                  style="
-                    background-image: url(&quot;./img/CTF-Glacier.png&quot;);
-                  "
-                ></i>
-              </div>
-              <div class="ctf-front">
-                <img
-                  src="./img/CTF-Glacier.png"
-                  alt="GlacierCTF"
-                  width="325px"
-                />
-              </div>
-              <div class="ctf-back">
-                <div class="ctf-back-inner">
-                  <div class="ctf-year"><p>2025</p></div>
-                  <div class="ctf-name"><p>GlacierCTF</p></div>
-                  <div class="ctf-placement"><p>198 out of 503 teams</p></div>
-                  <div class="ctf-writeup">
-                    <a
-                      href="https://oceanwarranty.com/posts/GlacierCTF/"
-                      target="_blank"
-                      ><i class="fa-solid fa-arrow-up-right-from-square"></i>
-                      Writeup</a
-                    >
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-        <!-- TO MAKE IT INFINITY PT. 2 -->
-        <div aria-hidden class="ctfs-container-group">
-          <div class="ctfs-list">
-            <div class="ctf-inner">
-              <div class="ctf-thickness">
-                <i
-                  style="background-image: url(&quot;./img/CTF-Dawg.png&quot;)"
-                ></i>
-                <i
-                  style="background-image: url(&quot;./img/CTF-Dawg.png&quot;)"
-                ></i>
-                <i
-                  style="background-image: url(&quot;./img/CTF-Dawg.png&quot;)"
-                ></i>
-                <i
-                  style="background-image: url(&quot;./img/CTF-Dawg.png&quot;)"
-                ></i>
-                <i
-                  style="background-image: url(&quot;./img/CTF-Dawg.png&quot;)"
-                ></i>
-                <i
-                  style="background-image: url(&quot;./img/CTF-Dawg.png&quot;)"
-                ></i>
-                <i
-                  style="background-image: url(&quot;./img/CTF-Dawg.png&quot;)"
-                ></i>
-                <i
-                  style="background-image: url(&quot;./img/CTF-Dawg.png&quot;)"
-                ></i>
-                <i
-                  style="background-image: url(&quot;./img/CTF-Dawg.png&quot;)"
-                ></i>
-                <i
-                  style="background-image: url(&quot;./img/CTF-Dawg.png&quot;)"
-                ></i>
-                <i
-                  style="background-image: url(&quot;./img/CTF-Dawg.png&quot;)"
-                ></i>
-                <i
-                  style="background-image: url(&quot;./img/CTF-Dawg.png&quot;)"
-                ></i>
-                <i
-                  style="background-image: url(&quot;./img/CTF-Dawg.png&quot;)"
-                ></i>
-                <i
-                  style="background-image: url(&quot;./img/CTF-Dawg.png&quot;)"
-                ></i>
-                <i
-                  style="background-image: url(&quot;./img/CTF-Dawg.png&quot;)"
-                ></i>
-                <i
-                  style="background-image: url(&quot;./img/CTF-Dawg.png&quot;)"
-                ></i>
-                <i
-                  style="background-image: url(&quot;./img/CTF-Dawg.png&quot;)"
-                ></i>
-                <i
-                  style="background-image: url(&quot;./img/CTF-Dawg.png&quot;)"
-                ></i>
-                <i
-                  style="background-image: url(&quot;./img/CTF-Dawg.png&quot;)"
-                ></i>
-              </div>
-              <div class="ctf-front">
-                <img src="./img/CTF-Dawg.png" alt="DawgCTF" width="325px" />
-              </div>
-              <div class="ctf-back">
-                <div class="ctf-back-inner">
-                  <div class="ctf-year"><p>2025</p></div>
-                  <div class="ctf-name"><p>DawgCTF</p></div>
-                  <div class="ctf-placement"><p>68 out of 760 teams</p></div>
-                  <div class="ctf-writeup">
-                    <a href="#"
-                      ><i class="fa-solid fa-arrow-up-right-from-square"></i>
-                      Writeup</a
-                    >
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-          <div class="ctfs-list">
-            <div class="ctf-inner">
-              <div class="ctf-thickness">
-                <i
-                  style="background-image: url(&quot;./img/CTF-L3ak.png&quot;)"
-                ></i>
-                <i
-                  style="background-image: url(&quot;./img/CTF-L3ak.png&quot;)"
-                ></i>
-                <i
-                  style="background-image: url(&quot;./img/CTF-L3ak.png&quot;)"
-                ></i>
-                <i
-                  style="background-image: url(&quot;./img/CTF-L3ak.png&quot;)"
-                ></i>
-                <i
-                  style="background-image: url(&quot;./img/CTF-L3ak.png&quot;)"
-                ></i>
-                <i
-                  style="background-image: url(&quot;./img/CTF-L3ak.png&quot;)"
-                ></i>
-                <i
-                  style="background-image: url(&quot;./img/CTF-L3ak.png&quot;)"
-                ></i>
-                <i
-                  style="background-image: url(&quot;./img/CTF-L3ak.png&quot;)"
-                ></i>
-                <i
-                  style="background-image: url(&quot;./img/CTF-L3ak.png&quot;)"
-                ></i>
-                <i
-                  style="background-image: url(&quot;./img/CTF-L3ak.png&quot;)"
-                ></i>
-                <i
-                  style="background-image: url(&quot;./img/CTF-L3ak.png&quot;)"
-                ></i>
-                <i
-                  style="background-image: url(&quot;./img/CTF-L3ak.png&quot;)"
-                ></i>
-                <i
-                  style="background-image: url(&quot;./img/CTF-L3ak.png&quot;)"
-                ></i>
-                <i
-                  style="background-image: url(&quot;./img/CTF-L3ak.png&quot;)"
-                ></i>
-                <i
-                  style="background-image: url(&quot;./img/CTF-L3ak.png&quot;)"
-                ></i>
-                <i
-                  style="background-image: url(&quot;./img/CTF-L3ak.png&quot;)"
-                ></i>
-                <i
-                  style="background-image: url(&quot;./img/CTF-L3ak.png&quot;)"
-                ></i>
-                <i
-                  style="background-image: url(&quot;./img/CTF-L3ak.png&quot;)"
-                ></i>
-                <i
-                  style="background-image: url(&quot;./img/CTF-L3ak.png&quot;)"
-                ></i>
-              </div>
-              <div class="ctf-front">
-                <img src="./img/CTF-L3ak.png" alt="L3akCTF" width="325px" />
-              </div>
-              <div class="ctf-back">
-                <div class="ctf-back-inner">
-                  <div class="ctf-year"><p>2025</p></div>
-                  <div class="ctf-name"><p>L3akCTF</p></div>
-                  <div class="ctf-placement"><p>233 out of 1587 teams</p></div>
-                  <div class="ctf-writeup">
-                    <a href="#"
-                      ><i class="fa-solid fa-arrow-up-right-from-square"></i>
-                      Writeup</a
-                    >
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-          <div class="ctfs-list">
-            <div class="ctf-inner">
-              <div class="ctf-thickness">
-                <i
-                  style="background-image: url(&quot;./img/CTF-UMD.png&quot;)"
-                ></i>
-                <i
-                  style="background-image: url(&quot;./img/CTF-UMD.png&quot;)"
-                ></i>
-                <i
-                  style="background-image: url(&quot;./img/CTF-UMD.png&quot;)"
-                ></i>
-                <i
-                  style="background-image: url(&quot;./img/CTF-UMD.png&quot;)"
-                ></i>
-                <i
-                  style="background-image: url(&quot;./img/CTF-UMD.png&quot;)"
-                ></i>
-                <i
-                  style="background-image: url(&quot;./img/CTF-UMD.png&quot;)"
-                ></i>
-                <i
-                  style="background-image: url(&quot;./img/CTF-UMD.png&quot;)"
-                ></i>
-                <i
-                  style="background-image: url(&quot;./img/CTF-UMD.png&quot;)"
-                ></i>
-                <i
-                  style="background-image: url(&quot;./img/CTF-UMD.png&quot;)"
-                ></i>
-                <i
-                  style="background-image: url(&quot;./img/CTF-UMD.png&quot;)"
-                ></i>
-                <i
-                  style="background-image: url(&quot;./img/CTF-UMD.png&quot;)"
-                ></i>
-                <i
-                  style="background-image: url(&quot;./img/CTF-UMD.png&quot;)"
-                ></i>
-                <i
-                  style="background-image: url(&quot;./img/CTF-UMD.png&quot;)"
-                ></i>
-                <i
-                  style="background-image: url(&quot;./img/CTF-UMD.png&quot;)"
-                ></i>
-                <i
-                  style="background-image: url(&quot;./img/CTF-UMD.png&quot;)"
-                ></i>
-                <i
-                  style="background-image: url(&quot;./img/CTF-UMD.png&quot;)"
-                ></i>
-                <i
-                  style="background-image: url(&quot;./img/CTF-UMD.png&quot;)"
-                ></i>
-                <i
-                  style="background-image: url(&quot;./img/CTF-UMD.png&quot;)"
-                ></i>
-                <i
-                  style="background-image: url(&quot;./img/CTF-UMD.png&quot;)"
-                ></i>
-              </div>
-              <div class="ctf-front">
-                <img src="./img/CTF-UMD.png" alt="UMDCTF" width="325px" />
-              </div>
-              <div class="ctf-back">
-                <div class="ctf-back-inner">
-                  <div class="ctf-year"><p>2025</p></div>
-                  <div class="ctf-name"><p>UMDCTF</p></div>
-                  <div class="ctf-placement"><p>203 out of 708 teams</p></div>
-                  <div class="ctf-writeup">
-                    <a href="./ctf/umdctf/umdctf.html" target="_blank"
-                      ><i class="fa-solid fa-arrow-up-right-from-square"></i>
-                      Writeup</a
-                    >
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-          <div class="ctfs-list">
-            <div class="ctf-inner">
-              <div class="ctf-thickness">
-                <i
-                  style="
-                    background-image: url(&quot;./img/CTF-Glacier.png&quot;);
-                  "
-                ></i>
-                <i
-                  style="
-                    background-image: url(&quot;./img/CTF-Glacier.png&quot;);
-                  "
-                ></i>
-                <i
-                  style="
-                    background-image: url(&quot;./img/CTF-Glacier.png&quot;);
-                  "
-                ></i>
-                <i
-                  style="
-                    background-image: url(&quot;./img/CTF-Glacier.png&quot;);
-                  "
-                ></i>
-                <i
-                  style="
-                    background-image: url(&quot;./img/CTF-Glacier.png&quot;);
-                  "
-                ></i>
-                <i
-                  style="
-                    background-image: url(&quot;./img/CTF-Glacier.png&quot;);
-                  "
-                ></i>
-                <i
-                  style="
-                    background-image: url(&quot;./img/CTF-Glacier.png&quot;);
-                  "
-                ></i>
-                <i
-                  style="
-                    background-image: url(&quot;./img/CTF-Glacier.png&quot;);
-                  "
-                ></i>
-                <i
-                  style="
-                    background-image: url(&quot;./img/CTF-Glacier.png&quot;);
-                  "
-                ></i>
-                <i
-                  style="
-                    background-image: url(&quot;./img/CTF-Glacier.png&quot;);
-                  "
-                ></i>
-                <i
-                  style="
-                    background-image: url(&quot;./img/CTF-Glacier.png&quot;);
-                  "
-                ></i>
-                <i
-                  style="
-                    background-image: url(&quot;./img/CTF-Glacier.png&quot;);
-                  "
-                ></i>
-                <i
-                  style="
-                    background-image: url(&quot;./img/CTF-Glacier.png&quot;);
-                  "
-                ></i>
-                <i
-                  style="
-                    background-image: url(&quot;./img/CTF-Glacier.png&quot;);
-                  "
-                ></i>
-                <i
-                  style="
-                    background-image: url(&quot;./img/CTF-Glacier.png&quot;);
-                  "
-                ></i>
-                <i
-                  style="
-                    background-image: url(&quot;./img/CTF-Glacier.png&quot;);
-                  "
-                ></i>
-                <i
-                  style="
-                    background-image: url(&quot;./img/CTF-Glacier.png&quot;);
-                  "
-                ></i>
-                <i
-                  style="
-                    background-image: url(&quot;./img/CTF-Glacier.png&quot;);
-                  "
-                ></i>
-                <i
-                  style="
-                    background-image: url(&quot;./img/CTF-Glacier.png&quot;);
-                  "
-                ></i>
-              </div>
-              <div class="ctf-front">
-                <img
-                  src="./img/CTF-Glacier.png"
-                  alt="GlacierCTF"
-                  width="325px"
-                />
-              </div>
-              <div class="ctf-back">
-                <div class="ctf-back-inner">
-                  <div class="ctf-year"><p>2025</p></div>
-                  <div class="ctf-name"><p>GlacierCTF</p></div>
-                  <div class="ctf-placement"><p>198 out of 503 teams</p></div>
-                  <div class="ctf-writeup">
-                    <a
-                      href="https://oceanwarranty.com/posts/GlacierCTF/"
-                      target="_blank"
-                      ><i class="fa-solid fa-arrow-up-right-from-square"></i>
-                      Writeup</a
-                    >
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
+    </section>
+
+    <!-- CTFS: one chip per CTF, its logo on the front and the details on the
+         back. chip.js makes them 3D, script.js tosses them onto the table.
+         To add a CTF, copy one <article> and change it. -->
+    <section id="ctfs" class="section section-ctfs">
+      <div class="section-head reveal">
+        <p class="label">02 &mdash; CTFs</p>
+        <h2>Tables we've <em>played.</em></h2>
+        <p class="section-sub">Every chip is a CTF. Flip one for the result.</p>
       </div>
-    </div>
+      <div class="ctfs-table">
+        <article class="chip ctf-chip" tabindex="0" style="--chip: #1e1e1e">
+          <img class="chip-art" src="./img/CTF-Dawg.png" alt="DawgCTF 2025" width="480" height="480" />
+          <div class="chip-details">
+            <p class="chip-year">2025</p>
+            <h3 class="chip-name">DawgCTF</h3>
+            <p class="chip-rank" data-rank="68" data-teams="760"><b>#68</b> out of 760 teams</p>
+            <span class="chip-link is-soon">Writeup soon</span>
+          </div>
+        </article>
+        <article class="chip ctf-chip" tabindex="0" style="--chip: #4a4a4a">
+          <img class="chip-art" src="./img/CTF-L3ak.png" alt="L3akCTF 2025" width="480" height="480" />
+          <div class="chip-details">
+            <p class="chip-year">2025</p>
+            <h3 class="chip-name">L3akCTF</h3>
+            <p class="chip-rank" data-rank="233" data-teams="1587"><b>#233</b> out of 1587 teams</p>
+            <span class="chip-link is-soon">Writeup soon</span>
+          </div>
+        </article>
+        <article class="chip ctf-chip" tabindex="0" style="--chip: #1e1e1e">
+          <img class="chip-art" src="./img/CTF-UMD.png" alt="UMDCTF 2025" width="480" height="480" />
+          <div class="chip-details">
+            <p class="chip-year">2025</p>
+            <h3 class="chip-name">UMDCTF</h3>
+            <p class="chip-rank" data-rank="203" data-teams="708"><b>#203</b> out of 708 teams</p>
+            <a class="chip-link" href="./ctf/umdctf/umdctf.html" target="_blank">Writeup <i class="fa-solid fa-arrow-up-right-from-square"></i></a>
+          </div>
+        </article>
+        <article class="chip ctf-chip" tabindex="0" style="--chip: #4a4a4a">
+          <img class="chip-art" src="./img/CTF-Glacier.png" alt="GlacierCTF 2025" width="480" height="480" />
+          <div class="chip-details">
+            <p class="chip-year">2025</p>
+            <h3 class="chip-name">GlacierCTF</h3>
+            <p class="chip-rank" data-rank="198" data-teams="503"><b>#198</b> out of 503 teams</p>
+            <a class="chip-link" href="https://oceanwarranty.com/posts/GlacierCTF/" target="_blank">Writeup <i class="fa-solid fa-arrow-up-right-from-square"></i></a>
+          </div>
+        </article>
+      </div>
+    </section>
+
     <!-- FOOTER -->
-    <footer>
-      <div class="footer-inside">
-        <p>
-          <i class="fa-regular fa-copyright"></i> 2025 <span>Mi-Noir</span>.
-          Some Rights Reserved.
-        </p>
-        <p>Made by <span>Mi-Noir</span>.</p>
-      </div>
+    <footer class="footer">
+      <p>&copy; 2025 Mi-Noir. Some rights reserved.</p>
+      <p class="footer-suits" aria-hidden="true">&spades;&#xFE0E; &hearts;&#xFE0E; &diams;&#xFE0E; &clubs;&#xFE0E;</p>
+      <p><a href="#main">The house always wins &uarr;</a></p>
     </footer>
   </body>
 </html>

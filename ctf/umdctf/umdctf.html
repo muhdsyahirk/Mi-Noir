@@ -1,67 +1,42 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>UMDCTF - Mi-Noir</title>
-    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
-    <style>
-        body {
-            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
-            line-height: 1.6;
-            max-width: 900px;
-            margin: 0 auto;
-            padding: 20px;
-            color: #333;
-            overflow-wrap: anywhere; /* long flags / links wrap on phones */
-        }
-        h1, h2, h3, h4, h5, h6 {
-            margin-top: 24px;
-            margin-bottom: 16px;
-        }
-        code {
-            background-color: #f6f8fa;
-            padding: 2px 6px;
-            border-radius: 3px;
-            font-family: 'Courier New', monospace;
-        }
-        pre {
-            background-color: #f6f8fa;
-            padding: 16px;
-            border-radius: 6px;
-            overflow-x: auto;
-        }
-        pre code {
-            background-color: transparent;
-            padding: 0;
-        }
-        blockquote {
-            border-left: 4px solid #ddd;
-            margin: 0;
-            padding-left: 16px;
-            color: #666;
-        }
-        a {
-            color: #0366d6;
-            text-decoration: none;
-        }
-        a:hover {
-            text-decoration: underline;
-        }
-    </style>
-</head>
-<body>
-    <div id="content"></div>
-    
-    <script>
-        fetch('umdctf.md')
-            .then(response => response.text())
-            .then(markdown => {
-                document.getElementById('content').innerHTML = marked.parse(markdown);
-            })
-            .catch(error => {
-                document.getElementById('content').innerHTML = '<p style="color: red;">Error loading markdown file: ' + error + '</p>';
-            });
-    </script>
-</body>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>UMDCTF 2025 Writeup - Mi-Noir</title>
+    <link rel="icon" href="../../img/Logo.png" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=JetBrains+Mono:wght@400;700&family=VT323&display=swap"
+    />
+    <link rel="stylesheet" href="../../chip.css" />
+    <link rel="stylesheet" href="../writeup.css" />
+    <script src="https://cdn.jsdelivr.net/npm/marked@15/marked.min.js" defer></script>
+    <script src="https://cdn.jsdelivr.net/npm/@highlightjs/cdn-assets@11.9.0/highlight.min.js" defer></script>
+    <script src="../../chip.js" defer></script>
+    <script src="../writeup.js" defer></script>
+    <script src="https://kit.fontawesome.com/ec08b82533.js" crossorigin="anonymous"></script>
+  </head>
+  <!-- The writeup itself is umdctf.md. writeup.js builds the page from it and
+       from the details below. For a new writeup: copy this folder, rename the
+       .md, and change the title and these data-* lines. -->
+  <body
+    class="wu"
+    data-md="umdctf.md"
+    data-root="../../"
+    data-name="UMDCTF"
+    data-year="2025"
+    data-rank="203"
+    data-teams="708"
+    data-chip="../../img/CTF-UMD.png"
+    data-color="#1e1e1e"
+  >
+    <noscript>
+      <p class="wu-noscript">
+        This page needs JavaScript. <a href="umdctf.md">Read the plain notes</a>.
+      </p>
+    </noscript>
+  </body>
 </html>

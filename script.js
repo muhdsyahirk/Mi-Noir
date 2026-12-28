@@ -1,39 +1,24 @@
-const memberTitle = document.querySelector(".member-title");
-
-const observerMemberTitle = new IntersectionObserver(
+// FADE UPS: anything with .reveal fades up the first time it scrolls into
+// view (style.css hides it until then)
+const revealer = new IntersectionObserver(
   (entries) => {
     entries.forEach((entry) => {
-      entry.target.classList.toggle("member-title-show", entry.isIntersecting);
+      if (!entry.isIntersecting) return;
+      entry.target.classList.add("is-in");
+      revealer.unobserve(entry.target);
     });
   },
-  {
-    threshold: 0.5,
-  }
+  { threshold: 0.15 }
 );
-
-observerMemberTitle.observe(memberTitle);
-
-const ctfTitle = document.querySelector(".ctfs-title");
-
-const observerCtfTitle = new IntersectionObserver(
-  (entries) => {
-    entries.forEach((entry) => {
-      entry.target.classList.toggle("ctfs-title-show", entry.isIntersecting);
-    });
-  },
-  {
-    threshold: 0.5,
-  }
-);
-
-observerCtfTitle.observe(ctfTitle);
+document.querySelectorAll(".reveal").forEach((el) => revealer.observe(el));
 
 // TOUCH SCREENS
 // Phones and tablets have no hover, so tapping does what hovering does on desktop.
 const hasHover = window.matchMedia("(hover: hover)");
 
-// Tap a card / coin to flip it, tap it again (or another one) to flip it back
-const flippables = document.querySelectorAll(".member-container, .ctfs-list");
+// Tap a card to flip it, tap it again (or another one) to flip it back.
+// (The CTF chips do the same in chip.js.)
+const flippables = document.querySelectorAll(".member-container");
 
 flippables.forEach((card) => {
   card.addEventListener("click", (event) => {
@@ -46,7 +31,7 @@ flippables.forEach((card) => {
   });
 });
 
-// First tap on CTFS opens the dropdown, second tap goes to the section
+// First tap on CTFs opens the dropdown, second tap goes to the section
 const ctfsMenu = document.querySelector(".ctfs-menu-item");
 
 ctfsMenu.addEventListener("click", (event) => {
@@ -67,6 +52,58 @@ document.addEventListener("pointerdown", (event) => {
 // LINE-UP: the first time you scroll to the cards, they get dealt face down
 // like at a blackjack table, then flipped over one by one
 setUpDeal();
+
+// CTFS: the chips get tossed onto the table the first time you scroll to them
+setUpChips();
+
+function setUpChips() {
+  const table = document.querySelector(".ctfs-table");
+  if (!table || !window.MiNoirChip) return;
+
+  const chips = [...table.querySelectorAll(".chip")].map(MiNoirChip.build);
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+  let queue = Promise.resolve(); // one handful of chips at a time
+  chips.forEach((chip) => chip.classList.add("is-waiting"));
+
+  // The chips that scroll into view together get tossed together, left to right
+  const observer = new IntersectionObserver(
+    (entries) => {
+      const hand = entries.filter((e) => e.isIntersecting).map((e) => e.target);
+      if (!hand.length) return;
+      hand.forEach((chip) => observer.unobserve(chip));
+      hand.sort((a, b) => a.offsetTop - b.offsetTop || a.offsetLeft - b.offsetLeft);
+      queue = queue.then(() =>
+        Promise.all(hand.map((chip, i) => MiNoirChip.toss(chip, i * 170)))
+      );
+    },
+    { threshold: 0.4 }
+  );
+  chips.forEach((chip) => observer.observe(chip));
+
+  // Every few seconds one of them shows off with a spin,
+  // unless you're busy with one
+  let last = null;
+  const onScreen = (chip) => {
+    const box = chip.getBoundingClientRect();
+    return box.bottom > 0 && box.top < window.innerHeight;
+  };
+  (function showOff() {
+    setTimeout(() => {
+      const busy = table.querySelector(
+        ".chip:hover, .chip.is-flipped, .chip:focus-visible, .chip:has(:focus-visible), .chip.is-tossing"
+      );
+      const ready = chips.filter(
+        (chip) => chip !== last && !chip.classList.contains("is-waiting") && onScreen(chip)
+      );
+      if (!busy && !document.hidden && ready.length) {
+        last = ready[Math.floor(Math.random() * ready.length)];
+        MiNoirChip.trick(last);
+      }
+      showOff();
+    }, 4500 + Math.random() * 3500);
+  })();
+}
 
 function setUpDeal() {
   const table = document.querySelector(".member-members");

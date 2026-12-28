@@ -1,0 +1,1080 @@
+/* WRITEUP PAGES: black casino table, playing cards, chips and scratch cards.
+   writeup.js builds the page; chip.css draws the 3D chip in the header. */
+:root {
+  --ink: #e8e8e8;
+  --muted: #9a9a9a;
+  --line: rgba(255, 255, 255, 0.1);
+  --red: #e0313f; /* hearts and diamonds */
+  --card-red: #c8102e; /* red ink on white cards */
+  --paper: #f3efe6;
+  --mono: "JetBrains Mono", ui-monospace, Consolas, monospace;
+  --serif: "Times New Roman", Times, serif;
+  --display: "Cinzel", "Times New Roman", serif;
+}
+* {
+  box-sizing: border-box;
+}
+html {
+  scroll-behavior: smooth;
+  /* same as the main site: 16px on a laptop, bigger on big monitors */
+  font-size: max(100%, min(1.0417vw, 2.15vh));
+}
+body.wu {
+  margin: 0;
+  min-height: 100vh;
+  overflow-x: hidden;
+  color: var(--ink);
+  font-family: var(--serif);
+  font-size: 1.125rem;
+  line-height: 1.7;
+  overflow-wrap: anywhere;
+  background-color: #000;
+  /* a lamp over the table, and a faint diamond weave */
+  background-image: radial-gradient(
+      ellipse 70% 45% at 50% 0%,
+      rgba(255, 255, 255, 0.09),
+      transparent 70%
+    ),
+    linear-gradient(45deg, rgba(255, 255, 255, 0.025) 25%, transparent 25% 75%, rgba(255, 255, 255, 0.025) 75%),
+    linear-gradient(-45deg, rgba(255, 255, 255, 0.025) 25%, transparent 25% 75%, rgba(255, 255, 255, 0.025) 75%);
+  background-size: auto, 1.5rem 1.5rem, 1.5rem 1.5rem;
+  background-attachment: fixed, scroll, scroll;
+}
+a {
+  color: #fff;
+}
+::selection {
+  background: #fff;
+  color: #000;
+}
+.wu-noscript {
+  padding: 2rem;
+  text-align: center;
+}
+
+/* TOP BAR */
+.wu-progress {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 30;
+  height: 3px;
+  pointer-events: none;
+
+  span {
+    display: block;
+    height: 100%;
+    background: #fff;
+    box-shadow: 0 0 0.5rem #fff, 0 0 1.2rem rgba(255, 255, 255, 0.6);
+    transform: scaleX(0);
+    transform-origin: left;
+  }
+}
+.wu-top {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 20;
+  height: 4.25rem;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  padding: 0 1.5rem;
+  background: #000;
+  box-shadow: 0 1.2rem 3rem rgba(0, 0, 0, 0.6);
+}
+.wu-back,
+.wu-top-tag {
+  font-family: var(--display);
+  font-weight: 700;
+  font-size: 0.75rem;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: #fff;
+  text-decoration: none;
+}
+.wu-back {
+  justify-self: start;
+  transition: letter-spacing 0.3s;
+
+  &:hover {
+    letter-spacing: 0.3em;
+  }
+}
+.wu-logo img {
+  display: block;
+  width: 3.25rem;
+}
+.wu-top-tag {
+  justify-self: end;
+  color: var(--muted);
+}
+
+/* HERO: the chip, the name and an LED board with the numbers */
+.wu-hero {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  gap: clamp(1.5rem, 5vw, 4.5rem);
+  max-width: 62rem;
+  margin: 0 auto;
+  padding: 8rem 1.5rem 2.5rem;
+
+  .chip {
+    --d: clamp(12rem, 26vw, 18rem);
+  }
+}
+.wu-eyebrow {
+  margin: 0 0 0.5rem;
+  font-family: var(--display);
+  font-weight: 700;
+  font-size: 0.8rem;
+  letter-spacing: 0.4em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.wu-title {
+  margin: 0 0 1.5rem;
+  font-family: var(--display);
+  font-weight: 900;
+  font-size: clamp(2.6rem, 8vw, 5.25rem);
+  line-height: 1;
+  letter-spacing: 0.04em;
+  color: #fff;
+  text-shadow: 0 0 0.04em #fff, 0 0 0.15em rgba(255, 255, 255, 0.7),
+    0 0 0.5em rgba(255, 255, 255, 0.3);
+}
+.wu-board {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 0;
+  width: fit-content;
+  max-width: 100%;
+  padding: 0.7rem 0.4rem;
+  border-radius: 0.8rem;
+  background: radial-gradient(90% 120% at 50% 50%, #121212, #020202);
+  box-shadow: inset 0 0 0 2px #272727, inset 0 0.3rem 0.8rem #000,
+    0 0 0 1px rgba(255, 255, 255, 0.06), 0 1rem 2.5rem rgba(0, 0, 0, 0.6);
+
+  /* LED dots */
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    background: radial-gradient(circle, transparent 0.06rem, rgba(0, 0, 0, 0.55) 0.1rem) 0 0 /
+      0.25rem 0.25rem;
+  }
+}
+.wu-stat {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 0 1.1rem;
+
+  & + & {
+    border-left: 1px solid #262626;
+  }
+  span {
+    font-family: var(--display);
+    font-weight: 700;
+    font-size: 0.62rem;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: #8d8d8d;
+  }
+  b {
+    font-family: "VT323", ui-monospace, monospace;
+    font-weight: 400;
+    font-size: 2.5rem;
+    line-height: 1;
+    color: #f5f5f5;
+    text-shadow: 0 0 0.12em #fff, 0 0 0.4em rgba(255, 255, 255, 0.6);
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+/* YOUR HAND: a fan of cards, one per challenge */
+.wu-hand {
+  margin: 0 auto 3rem;
+  text-align: center;
+}
+.wu-hand-label {
+  margin: 0;
+  font-family: var(--display);
+  font-weight: 700;
+  font-size: 0.75rem;
+  letter-spacing: 0.45em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.wu-fan {
+  --cw: min(8.5rem, (100vw - 2rem) / (var(--n) * 0.8 + 0.2));
+  display: flex;
+  justify-content: center;
+  padding: 2rem 1rem 3rem;
+}
+.wu-mini {
+  position: relative;
+  flex: none;
+  width: var(--cw);
+  aspect-ratio: 5 / 7;
+  margin-left: calc(var(--cw) * -0.2);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.2em;
+  padding: 0 0.6em;
+  border-radius: calc(var(--cw) * 0.08);
+  background: #fbfaf6;
+  color: #111;
+  font-size: calc(var(--cw) / 8.5);
+  line-height: 1.15;
+  text-decoration: none;
+  box-shadow: 0 0.6rem 1.4rem rgba(0, 0, 0, 0.65), inset 0 0 0 1px rgba(0, 0, 0, 0.2);
+  transform-origin: 50% 140%;
+  transform: translateY(var(--drop)) rotate(var(--rot));
+  transition: transform 0.35s cubic-bezier(0.2, 0.9, 0.3, 1.25), box-shadow 0.35s;
+
+  &:first-child {
+    margin-left: 0;
+  }
+  /* the thin frame inside a playing card */
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 0.35em;
+    border: 1px solid rgba(0, 0, 0, 0.16);
+    border-radius: calc(var(--cw) * 0.05);
+    pointer-events: none;
+  }
+  &:hover,
+  &:focus-visible {
+    z-index: 2;
+    outline: none;
+    transform: translateY(calc(var(--drop) - 1.5rem)) rotate(calc(var(--rot) * 0.3)) scale(1.06);
+    box-shadow: 0 1.4rem 2.6rem rgba(0, 0, 0, 0.75), 0 0 0 2px #fff, 0 0 1.5rem rgba(255, 255, 255, 0.35);
+  }
+  &.is-red {
+    --suit: var(--card-red);
+  }
+}
+.wu-mini-corner {
+  position: absolute;
+  top: 0.55em;
+  left: 0.6em;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  font-size: 1.1em;
+  line-height: 1;
+  color: var(--suit, #111);
+
+  b {
+    font-family: var(--display);
+    font-weight: 900;
+  }
+  &.is-flip {
+    top: auto;
+    left: auto;
+    bottom: 0.55em;
+    right: 0.6em;
+    transform: rotate(180deg);
+  }
+}
+.wu-mini-suit {
+  font-size: 3.2em;
+  line-height: 1;
+  color: var(--suit, #111);
+}
+.wu-mini-name {
+  max-width: 100%;
+  font-family: var(--display);
+  font-weight: 900;
+  font-size: 0.68em;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  text-align: center;
+  overflow-wrap: normal;
+  hyphens: auto;
+}
+.wu-mini-pts {
+  font-style: italic;
+  font-size: 0.85em;
+  color: #555;
+}
+
+/* PANELS */
+.wu-main {
+  max-width: 56rem;
+  margin: 0 auto;
+  padding: 0 1.25rem 3rem;
+}
+.wu-panel {
+  position: relative;
+  margin: 0 0 2.5rem;
+  padding: 2.25rem clamp(1.25rem, 4vw, 3.25rem);
+  border-radius: 1.1rem;
+  background: linear-gradient(180deg, #111, #080808);
+  box-shadow: inset 0 0 0 1px var(--line), 0 1.5rem 3rem rgba(0, 0, 0, 0.6);
+  scroll-margin-top: 6rem;
+}
+.wu-animate .wu-panel {
+  opacity: 0;
+  transform: translateY(2.5rem);
+  transition: opacity 0.7s ease, transform 0.7s cubic-bezier(0.2, 0.8, 0.2, 1);
+
+  &.is-in {
+    opacity: 1;
+    transform: none;
+  }
+}
+.wu-panel h2 {
+  margin: 0 0 1rem;
+  font-family: var(--display);
+  font-weight: 900;
+  font-size: 1.65rem;
+  line-height: 1.2;
+  letter-spacing: 0.06em;
+  color: #fff;
+}
+.wu-panel-title::before {
+  content: "\2660\FE0E";
+  margin-right: 0.6rem;
+  font-size: 0.8em;
+  color: var(--muted);
+}
+
+/* A challenge = a playing card: corner indexes, inner frame, big suit behind */
+.wu-card {
+  padding-left: clamp(1.5rem, 6vw, 5rem);
+  padding-right: clamp(1.5rem, 6vw, 5rem);
+
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 0.65rem;
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    border-radius: 0.7rem;
+    pointer-events: none;
+  }
+  &.is-red {
+    --suit: var(--red);
+  }
+}
+.wu-corner {
+  position: absolute;
+  top: 1.2rem;
+  left: 1.3rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  line-height: 1;
+  color: var(--suit, #fff);
+
+  b {
+    font-family: var(--display);
+    font-weight: 900;
+    font-size: 1.6rem;
+  }
+  span {
+    font-size: 1.35rem;
+  }
+  &.is-flip {
+    top: auto;
+    left: auto;
+    bottom: 1.2rem;
+    right: 1.3rem;
+    transform: rotate(180deg);
+  }
+}
+.wu-watermark {
+  position: absolute;
+  top: 1.5rem;
+  right: 6%;
+  font-size: 13rem;
+  line-height: 1;
+  color: var(--suit, #fff);
+  opacity: 0.05;
+  pointer-events: none;
+  user-select: none;
+}
+.wu-card-head {
+  position: relative;
+  margin-bottom: 1.5rem;
+  padding-bottom: 1.4rem;
+  border-bottom: 1px solid var(--line);
+
+  h2 {
+    font-size: clamp(1.6rem, 4vw, 2.2rem);
+    margin-bottom: 1.1rem;
+  }
+}
+.wu-kicker {
+  margin: 0 0 0.25rem;
+  font-family: var(--display);
+  font-weight: 700;
+  font-size: 0.72rem;
+  letter-spacing: 0.35em;
+  text-transform: uppercase;
+  color: var(--suit, var(--muted));
+}
+
+/* Category, stakes, payout */
+.wu-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem 2rem;
+}
+.wu-meta-item {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+.wu-meta-label {
+  font-family: var(--display);
+  font-weight: 700;
+  font-size: 0.6rem;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: #777;
+}
+.wu-tag,
+.wu-stakes,
+.wu-payout {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 2.1rem;
+  font-family: var(--display);
+  font-weight: 700;
+  font-size: 0.85rem;
+  letter-spacing: 0.06em;
+  color: #fff;
+}
+.wu-tag {
+  padding: 0 0.9rem;
+  border-radius: 2rem;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.35);
+}
+.wu-tag-suit {
+  color: var(--suit, #fff);
+}
+/* stakes = how many chips are lit */
+.wu-pips {
+  display: inline-flex;
+  gap: 0.25rem;
+
+  i {
+    width: 0.8rem;
+    height: 0.8rem;
+    border-radius: 50%;
+    background: #2a2a2a;
+    box-shadow: inset 0 0 0 0.13rem #3a3a3a;
+  }
+}
+.wu-stakes[data-level="1"] .wu-pips i:nth-child(-n + 1),
+.wu-stakes[data-level="2"] .wu-pips i:nth-child(-n + 2),
+.wu-stakes[data-level="3"] .wu-pips i:nth-child(-n + 3),
+.wu-stakes[data-level="4"] .wu-pips i:nth-child(-n + 4) {
+  background: #fff;
+  box-shadow: inset 0 0 0 0.13rem #fff, inset 0 0 0 0.2rem #000, 0 0 0.5rem rgba(255, 255, 255, 0.6);
+}
+/* the points on a little poker chip */
+.wu-mini-chip {
+  display: inline-grid;
+  place-items: center;
+  width: 2.6rem;
+  height: 2.6rem;
+  border-radius: 50%;
+  font-family: var(--display);
+  font-weight: 900;
+  font-size: 0.72rem;
+  letter-spacing: 0;
+  color: #fff;
+  background: radial-gradient(circle, #0c0c0c 0 50%, transparent 51%),
+    repeating-conic-gradient(#f4f4f4 0 12deg, var(--suit, #2a2a2a) 12deg 45deg);
+  box-shadow: 0 0 0 0.12rem #0c0c0c, 0 0.3rem 0.8rem rgba(0, 0, 0, 0.7);
+}
+.wu-card.is-black .wu-mini-chip {
+  --suit: #4a4a4a;
+}
+
+/* BODY TEXT */
+.wu-body {
+  position: relative;
+
+  p {
+    margin: 0 0 1rem;
+  }
+  strong {
+    color: #fff;
+  }
+  h3 {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin: 2rem 0 0.85rem;
+    font-family: var(--display);
+    font-weight: 700;
+    font-size: 0.95rem;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: #fff;
+
+    &::before {
+      content: "\2666\FE0E";
+      color: var(--suit, var(--muted));
+    }
+    &::after {
+      content: "";
+      flex: 1;
+      height: 1px;
+      background: linear-gradient(90deg, var(--line), transparent);
+    }
+  }
+  > :first-child {
+    margin-top: 0;
+  }
+  h4 {
+    margin: 1.5rem 0 0.5rem;
+    font-family: var(--display);
+    color: #fff;
+  }
+  a {
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+    text-decoration-color: rgba(255, 255, 255, 0.4);
+
+    &:hover {
+      text-decoration-color: #fff;
+    }
+  }
+  img {
+    max-width: 100%;
+    border-radius: 0.6rem;
+  }
+  blockquote {
+    margin: 1.25rem 0;
+    padding: 0.9rem 1.2rem;
+    border-radius: 0.6rem;
+    background: rgba(255, 255, 255, 0.04);
+    box-shadow: inset 0.2rem 0 0 #fff;
+    color: #cfcfcf;
+    font-style: italic;
+
+    p:last-child {
+      margin: 0;
+    }
+  }
+  :not(pre) > code {
+    padding: 0.1em 0.4em;
+    border-radius: 0.35em;
+    background: #1b1b1b;
+    box-shadow: inset 0 0 0 1px #2e2e2e;
+    font-family: var(--mono);
+    font-size: 0.82em;
+    color: #f2f2f2;
+  }
+}
+
+/* numbered steps on little white chips */
+.wu-steps {
+  counter-reset: step;
+  list-style: none;
+  margin: 0 0 1.25rem;
+  padding: 0;
+
+  li {
+    counter-increment: step;
+    position: relative;
+    margin: 0 0 0.7rem;
+    padding-left: 2.9rem;
+    min-height: 2rem;
+
+    &::before {
+      content: counter(step);
+      position: absolute;
+      left: 0;
+      top: -0.05rem;
+      display: grid;
+      place-items: center;
+      width: 2rem;
+      height: 2rem;
+      border-radius: 50%;
+      font-family: var(--display);
+      font-weight: 900;
+      font-size: 0.85rem;
+      color: #000;
+      background: radial-gradient(circle, #f4f4f4 0 55%, transparent 56%),
+        repeating-conic-gradient(#f4f4f4 0 15deg, #111 15deg 45deg);
+      box-shadow: 0 0 0 0.1rem #f4f4f4, 0 0.25rem 0.6rem rgba(0, 0, 0, 0.6);
+    }
+  }
+}
+/* bullet points are suits */
+.wu-suits {
+  list-style: none;
+  margin: 0 0 1.25rem;
+  padding: 0;
+
+  li {
+    position: relative;
+    margin: 0 0 0.45rem;
+    padding-left: 1.75rem;
+
+    &::before {
+      position: absolute;
+      left: 0.1rem;
+      color: #fff;
+    }
+    &:nth-child(4n + 1)::before {
+      content: "\2660\FE0E";
+    }
+    &:nth-child(4n + 2)::before {
+      content: "\2665\FE0E";
+      color: var(--red);
+    }
+    &:nth-child(4n + 3)::before {
+      content: "\2663\FE0E";
+    }
+    &:nth-child(4n + 4)::before {
+      content: "\2666\FE0E";
+      color: var(--red);
+    }
+  }
+}
+.wu-table {
+  overflow-x: auto;
+  margin: 0 0 1.25rem;
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.95rem;
+  }
+  th,
+  td {
+    padding: 0.55rem 0.8rem;
+    border-bottom: 1px solid var(--line);
+    text-align: left;
+  }
+  th {
+    font-family: var(--display);
+    font-size: 0.75rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+}
+
+/* CODE */
+.wu-code {
+  margin: 1.25rem 0 1.5rem;
+  overflow: hidden;
+  border-radius: 0.9rem;
+  background: #040404;
+  box-shadow: inset 0 0 0 1px #262626, 0 1rem 2rem rgba(0, 0, 0, 0.5);
+
+  figcaption {
+    display: flex;
+    align-items: center;
+    gap: 0.9rem;
+    padding: 0.55rem 0.7rem 0.55rem 1rem;
+    border-bottom: 1px solid #1d1d1d;
+    background: #0d0d0d;
+  }
+  pre {
+    margin: 0;
+    padding: 1.1rem 1.25rem 1.25rem;
+    overflow-x: auto;
+    font-family: var(--mono);
+    font-size: 0.84rem;
+    line-height: 1.65;
+    overflow-wrap: normal;
+    tab-size: 4;
+  }
+  code {
+    font-family: inherit;
+    background: none;
+    color: #e6e6e6;
+  }
+}
+.wu-code-suits {
+  font-size: 0.8rem;
+  letter-spacing: 0.15em;
+  color: #555;
+}
+.wu-code-label {
+  flex: 1;
+  font-family: var(--display);
+  font-weight: 700;
+  font-size: 0.68rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+/* syntax colours: card red, gold, white and smoke */
+.hljs-keyword,
+.hljs-selector-tag,
+.hljs-built_in,
+.hljs-type,
+.hljs-meta .hljs-keyword {
+  color: #ff5a6a;
+}
+.hljs-string,
+.hljs-attr,
+.hljs-symbol,
+.hljs-template-variable,
+.hljs-regexp {
+  color: #f2cf73;
+}
+.hljs-number,
+.hljs-literal {
+  color: #ffb4a8;
+}
+.hljs-comment,
+.hljs-quote {
+  color: #6c6c6c;
+  font-style: italic;
+}
+.hljs-title,
+.hljs-section,
+.hljs-function .hljs-title,
+.hljs-title.function_ {
+  color: #fff;
+  font-weight: 700;
+}
+.hljs-meta {
+  color: #8f8f8f;
+}
+.hljs-variable,
+.hljs-params,
+.hljs-subst {
+  color: #dcdcdc;
+}
+
+/* BUTTONS */
+.wu-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.55rem 1.05rem 0.5rem;
+  border: 1.5px solid currentColor;
+  border-radius: 2rem;
+  background: transparent;
+  color: #fff;
+  font-family: var(--display);
+  font-weight: 700;
+  font-size: 0.72rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  text-decoration: none;
+  cursor: pointer;
+  transition: transform 0.15s, background-color 0.2s, color 0.2s, box-shadow 0.2s;
+
+  &:hover,
+  &:focus-visible {
+    background: #fff;
+    color: #000;
+    border-color: #fff;
+    outline: none;
+    box-shadow: 0 0 1rem rgba(255, 255, 255, 0.4);
+  }
+  &:active {
+    transform: scale(0.96);
+  }
+  &.is-small {
+    padding: 0.35rem 0.8rem 0.3rem;
+    font-size: 0.62rem;
+    border-width: 1px;
+    border-color: #444;
+    color: #cfcfcf;
+  }
+}
+
+/* SCRATCH CARD */
+.wu-ticket-wrap {
+  position: relative;
+  max-width: 36rem;
+  margin: 1.5rem 0 0.5rem;
+  filter: drop-shadow(0 1rem 1.4rem rgba(0, 0, 0, 0.7));
+}
+.wu-ticket {
+  position: relative;
+  overflow: hidden; /* the stamp waits outside until you win */
+  padding: 1rem 1.6rem 1.15rem;
+  border-radius: 0.6rem;
+  color: #111;
+  background: radial-gradient(circle at 100% 0%, rgba(255, 255, 255, 0.7), transparent 40%),
+    var(--paper);
+  /* the bites out of each side, like a real ticket */
+  -webkit-mask: radial-gradient(circle at 0 50%, transparent 0.85rem, #000 0.9rem) left / 51% 100%
+      no-repeat,
+    radial-gradient(circle at 100% 50%, transparent 0.85rem, #000 0.9rem) right / 51% 100% no-repeat;
+  mask: radial-gradient(circle at 0 50%, transparent 0.85rem, #000 0.9rem) left / 51% 100% no-repeat,
+    radial-gradient(circle at 100% 50%, transparent 0.85rem, #000 0.9rem) right / 51% 100% no-repeat;
+
+  .wu-btn {
+    color: #111;
+
+    &:hover,
+    &:focus-visible {
+      background: #111;
+      color: var(--paper);
+      border-color: #111;
+      box-shadow: none;
+    }
+    &.is-dark {
+      background: #111;
+      color: var(--paper);
+      border-color: #111;
+
+      &:hover,
+      &:focus-visible {
+        background: var(--card-red);
+        border-color: var(--card-red);
+      }
+    }
+  }
+}
+.wu-ticket-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 0.8rem;
+  padding-bottom: 0.6rem;
+  border-bottom: 2px dashed rgba(0, 0, 0, 0.22);
+}
+.wu-ticket-title {
+  font-family: var(--display);
+  font-weight: 900;
+  font-size: 1rem;
+  letter-spacing: 0.3em;
+  color: var(--card-red);
+}
+.wu-ticket-hint {
+  font-style: italic;
+  font-size: 0.9rem;
+  color: #6b6b6b;
+}
+.wu-ticket-field {
+  position: relative;
+  user-select: none;
+  display: flex;
+  align-items: center;
+  min-height: 3.4rem;
+  padding: 0.8rem 1rem;
+  border-radius: 0.45rem;
+  background: #fff;
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.16);
+}
+.wu-flag {
+  font-family: var(--mono);
+  font-weight: 700;
+  font-size: 1rem;
+  line-height: 1.4;
+  color: #111;
+  overflow-wrap: anywhere;
+}
+.wu-foil {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+  touch-action: pan-y; /* scroll up and down, rub side to side */
+  /* a coin to scratch with */
+  cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='28'%3E%3Ccircle cx='14' cy='14' r='12' fill='%23e8e8e8' stroke='%23111' stroke-width='2'/%3E%3Ccircle cx='14' cy='14' r='7.5' fill='none' stroke='%23111' stroke-width='1.5' stroke-dasharray='3 2.5'/%3E%3C/svg%3E")
+      14 14,
+    crosshair;
+  transition: opacity 0.5s;
+}
+.wu-stamp {
+  position: absolute;
+  top: -0.9rem;
+  right: -0.4rem;
+  padding: 0.15rem 0.6rem 0.05rem;
+  border: 0.18rem solid var(--card-red);
+  border-radius: 0.35rem;
+  font-family: var(--display);
+  font-weight: 900;
+  font-size: 0.95rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--card-red);
+  background: rgba(243, 239, 230, 0.85);
+  opacity: 0;
+  transform: rotate(-12deg) scale(2.4);
+  pointer-events: none;
+  transition: opacity 0.3s, transform 0.45s cubic-bezier(0.2, 1.6, 0.4, 1);
+}
+.wu-ticket-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin-top: 0.9rem;
+
+  [hidden] {
+    display: none;
+  }
+}
+.wu-ticket.is-revealed {
+  .wu-ticket-field {
+    user-select: text;
+  }
+  .wu-foil {
+    opacity: 0;
+    pointer-events: none;
+  }
+  .wu-stamp {
+    opacity: 1;
+    transform: rotate(-12deg) scale(1);
+  }
+  .wu-flag {
+    animation: wu-win 1.4s ease-out;
+  }
+  .wu-ticket-hint {
+    visibility: hidden;
+  }
+}
+@keyframes wu-win {
+  0%,
+  100% {
+    text-shadow: none;
+  }
+  30% {
+    text-shadow: 0 0 0.6em rgba(242, 180, 0, 0.9);
+  }
+}
+/* bits that fly out of a winning ticket (writeup.js) */
+.wu-burst {
+  position: fixed;
+  inset: 0;
+  z-index: 25;
+  overflow: hidden;
+  pointer-events: none;
+}
+.wu-bit {
+  position: absolute;
+  left: var(--x);
+  top: var(--y);
+  font-size: 1.3rem;
+  line-height: 1;
+  color: #fff;
+  pointer-events: none;
+
+  &.is-red {
+    color: var(--red);
+  }
+  &.is-chip {
+    width: 1.1rem;
+    height: 1.1rem;
+    border-radius: 50%;
+    background: radial-gradient(circle, #111 0 45%, transparent 46%),
+      repeating-conic-gradient(#f4f4f4 0 15deg, var(--card-red) 15deg 45deg);
+  }
+}
+
+/* FOOTER */
+.wu-foot {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1rem;
+  padding: 2.5rem 1.25rem 3.5rem;
+  text-align: center;
+  color: var(--muted);
+}
+.wu-foot-suits {
+  margin: 0;
+  letter-spacing: 0.6em;
+  color: #444;
+}
+.wu-signature {
+  margin: 0;
+  color: #bdbdbd;
+}
+.wu-foot-small {
+  margin: 0;
+  font-size: 0.85rem;
+}
+
+/* PHONES */
+@media (max-width: 760px) {
+  .wu-hero {
+    grid-template-columns: 1fr;
+    justify-items: center;
+    text-align: center;
+    padding-top: 6.5rem;
+  }
+  .wu-board {
+    justify-content: center;
+    margin: 0 auto;
+  }
+  .wu-stat {
+    padding: 0 0.8rem;
+
+    b {
+      font-size: 2.1rem;
+    }
+  }
+}
+@media (max-width: 600px) {
+  body.wu {
+    font-size: 1.05rem;
+  }
+  .wu-top {
+    height: 4rem;
+    padding: 0 1rem;
+  }
+  .wu-back,
+  .wu-top-tag {
+    font-size: 0.62rem;
+    letter-spacing: 0.14em;
+  }
+  .wu-logo img {
+    width: 3rem;
+  }
+  .wu-card {
+    padding: 4.25rem 1.25rem 3.75rem;
+  }
+  .wu-panel {
+    padding-left: 1.25rem;
+    padding-right: 1.25rem;
+  }
+  .wu-watermark {
+    font-size: 9rem;
+  }
+  .wu-fan {
+    --cw: min(8rem, (100vw - 4rem) / 2);
+    display: grid;
+    grid-template-columns: repeat(2, var(--cw));
+    justify-content: center;
+    gap: 1.5rem 1.25rem;
+    padding: 1.5rem 1rem 1rem;
+  }
+  .wu-mini {
+    margin-left: 0;
+    transform: rotate(calc(var(--rot) * 0.35));
+  }
+  .wu-meta {
+    gap: 0.9rem 1.4rem;
+  }
+  .wu-ticket {
+    padding: 0.9rem 1.3rem 1rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .wu-mini,
+  .wu-stamp,
+  .wu-foil {
+    transition: none;
+  }
+}

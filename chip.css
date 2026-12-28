@@ -1,0 +1,359 @@
+/* 3D CASINO CHIP
+   chip.js builds the layers inside each .chip:
+     .chip-shadow   on the table, grows and softens the higher the chip is
+     .chip-ripple   the ring when it lands
+     .chip-toss     flying in (chip.js)
+       .chip-tilt   lifts on hover and tips towards the mouse
+         .chip-spin the odd show-off spin (chip.js)
+           .chip-coin  flips over to the back
+             .chip-edge (48 slats) + .chip-front + .chip-back
+   The page sets --d (diameter) and --chip (edge colour) on each chip. */
+
+@property --chip-lift {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
+@property --chip-air {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
+@property --chip-tx {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
+@property --chip-ty {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
+@property --chip-o {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 1;
+}
+
+.chip {
+  --d: 20rem;
+  /* a real chip is 39 x 3.3 mm */
+  --t: calc(var(--d) * 0.085);
+  --chip: #1e1e1e;
+  --spot: #f4f4f4;
+  position: relative;
+  flex: none;
+  width: var(--d);
+  height: var(--d);
+  border-radius: 50%;
+  perspective: calc(var(--d) * 4);
+  outline: none;
+  -webkit-tap-highlight-color: transparent;
+  transition: --chip-lift 0.55s cubic-bezier(0.2, 0.8, 0.2, 1),
+    --chip-tx 0.45s ease-out, --chip-ty 0.45s ease-out;
+}
+.chip.is-waiting {
+  visibility: hidden;
+}
+.chip.is-tossing {
+  z-index: 5;
+  pointer-events: none;
+}
+
+/* Picked up: hover (mouse), tap (touch) or Tab (keyboard) */
+.chip.is-flipped,
+.chip:focus-visible,
+.chip:has(:focus-visible) {
+  --chip-lift: 1;
+  z-index: 4;
+}
+@media (hover: hover) {
+  .chip.is-built:hover {
+    --chip-lift: 1;
+    z-index: 4;
+  }
+}
+
+.chip-toss,
+.chip-tilt,
+.chip-spin,
+.chip-coin,
+.chip-edge {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+}
+.chip-tilt {
+  transform: translateZ(calc(var(--d) * 0.18 * var(--chip-lift)))
+    rotateX(calc(var(--chip-ty) * -16deg)) rotateY(calc(var(--chip-tx) * 16deg));
+}
+.chip-coin {
+  transition: transform 0.9s cubic-bezier(0.3, 1.35, 0.45, 1);
+}
+.chip.is-flipped .chip-coin,
+.chip:focus-visible .chip-coin,
+.chip:has(:focus-visible) .chip-coin {
+  transform: rotateY(180deg);
+}
+@media (hover: hover) {
+  .chip:hover .chip-coin {
+    transform: rotateY(180deg);
+  }
+}
+
+/* The edge: slats standing round the rim, each painted with its bit of the
+   stripes (chip.js). Lit from above, darker towards the faces. */
+.chip-edge {
+  --bevel: linear-gradient(
+    rgba(0, 0, 0, 0.5),
+    rgba(0, 0, 0, 0) 32%,
+    rgba(255, 255, 255, 0.12) 50%,
+    rgba(0, 0, 0, 0) 68%,
+    rgba(0, 0, 0, 0.5)
+  );
+
+  i {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: calc(var(--d) * var(--slat-w));
+    height: var(--t);
+    margin: calc(var(--t) / -2) 0 0 calc(var(--d) * var(--slat-w) / -2);
+    transform: rotateZ(var(--a)) translateY(calc(var(--d) * var(--slat-r) * -1))
+      rotateX(90deg);
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+    opacity: var(--chip-o);
+  }
+}
+
+.chip-face {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: 50%;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  opacity: var(--chip-o);
+}
+.chip-front {
+  transform: translateZ(calc(var(--t) / 2));
+
+  .chip-art {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    user-select: none;
+    -webkit-user-drag: none;
+  }
+}
+.chip-back {
+  transform: rotateY(180deg) translateZ(calc(var(--t) / 2));
+
+  /* the same chip, mirrored, so its stripes meet the edge's */
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: var(--art) center / cover;
+    transform: scaleX(-1);
+  }
+}
+/* gloss: a soft light that follows the mouse, plus fixed shading */
+.chip-glare {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  pointer-events: none;
+  background: radial-gradient(
+      circle at calc(50% + var(--chip-tx) * 32%) calc(50% + var(--chip-ty) * 32%),
+      rgba(255, 255, 255, calc(0.1 + var(--chip-lift) * 0.22)),
+      rgba(255, 255, 255, 0) 55%
+    ),
+    linear-gradient(
+      150deg,
+      rgba(255, 255, 255, 0.16),
+      rgba(255, 255, 255, 0) 40%,
+      rgba(0, 0, 0, 0) 60%,
+      rgba(0, 0, 0, 0.22)
+    );
+}
+.chip-back .chip-glare {
+  background: radial-gradient(
+      circle at calc(50% - var(--chip-tx) * 32%) calc(50% + var(--chip-ty) * 32%),
+      rgba(255, 255, 255, calc(0.08 + var(--chip-lift) * 0.16)),
+      rgba(255, 255, 255, 0) 55%
+    ),
+    linear-gradient(
+      150deg,
+      rgba(255, 255, 255, 0.12),
+      rgba(255, 255, 255, 0) 40%,
+      rgba(0, 0, 0, 0) 60%,
+      rgba(0, 0, 0, 0.25)
+    );
+}
+
+/* Shadow on the table */
+.chip-shadow {
+  --h: calc(var(--chip-air) + var(--chip-lift) * 0.45);
+  position: absolute;
+  inset: 3%;
+  border-radius: 50%;
+  background: #000;
+  pointer-events: none;
+  transform: translate(
+      calc(var(--d) * (0.02 + var(--h) * 0.12)),
+      calc(var(--d) * (0.05 + var(--h) * 0.18))
+    )
+    scale(calc(1 + var(--h) * 0.16));
+  filter: blur(calc(var(--d) * (0.025 + var(--h) * 0.06)));
+  opacity: calc((0.95 - var(--h) * 0.4) * var(--chip-o));
+}
+/* the ring when it lands (chip.js animates it) */
+.chip-ripple {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: calc(var(--d) * 0.01) solid rgba(255, 255, 255, 0.6);
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* THE BACK: the details on a black inlay */
+.chip-inlay {
+  position: absolute;
+  inset: 13.5%;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: radial-gradient(circle at 50% 30%, #1c1c1c, #070707 62%, #000);
+  box-shadow: 0 0 0 calc(var(--d) * 0.008) rgba(0, 0, 0, 0.7),
+    inset 0 0 0 calc(var(--d) * 0.007) rgba(255, 255, 255, 0.9),
+    inset 0 0 0 calc(var(--d) * 0.02) #050505,
+    inset 0 0 0 calc(var(--d) * 0.025) rgba(255, 255, 255, 0.3),
+    inset 0 calc(var(--d) * 0.03) calc(var(--d) * 0.06) rgba(0, 0, 0, 0.9);
+}
+.chip-details {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  color: #fff;
+  font-size: calc(var(--d) / 20);
+  line-height: 1.15;
+
+  font-family: "Times New Roman", Times, serif;
+  p,
+  h3 {
+    margin: 0;
+  }
+  .chip-year {
+    font-family: "Cinzel", "Times New Roman", serif;
+    font-weight: 700;
+    font-size: 0.8em;
+    letter-spacing: 0.4em;
+    margin-right: -0.4em; /* letter-spacing leaves a gap on the right */
+    color: #a9a9a9;
+  }
+  .chip-name {
+    font-family: "Cinzel", "Times New Roman", serif;
+    font-weight: 900;
+    font-size: 1.4em;
+    letter-spacing: 0.02em;
+    margin-top: 0.15em;
+    /* a thin line with a spade under the name */
+    &::after {
+      content: "\2660\FE0E";
+      display: block;
+      margin: 0.2em auto 0.15em;
+      width: 3.6em;
+      font-size: 0.58em;
+      line-height: 1;
+      color: #8a8a8a;
+      background: linear-gradient(#5a5a5a, #5a5a5a) left center / 38% 1px no-repeat,
+        linear-gradient(#5a5a5a, #5a5a5a) right center / 38% 1px no-repeat;
+    }
+  }
+  .chip-rank {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    font-size: 0.8em;
+    font-style: italic;
+    color: #bdbdbd;
+
+    b {
+      font-family: "Cinzel", "Times New Roman", serif;
+      font-style: normal;
+      font-weight: 900;
+      font-size: 2.55em;
+      line-height: 1;
+      color: #fff;
+      text-shadow: 0 0 0.25em rgba(255, 255, 255, 0.35);
+    }
+  }
+  .chip-top {
+    margin-top: 0.45em;
+    padding: 0.18em 0.7em 0.12em;
+    border: 1px solid rgba(255, 255, 255, 0.75);
+    border-radius: 2em;
+    font-family: "Cinzel", "Times New Roman", serif;
+    font-weight: 700;
+    font-size: 0.68em;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+  }
+  .chip-link {
+    margin-top: 0.6em;
+    padding: 0.4em 0.95em 0.32em;
+    border-radius: 2em;
+    background: #fff;
+    color: #000;
+    font-family: "Cinzel", "Times New Roman", serif;
+    font-weight: 900;
+    font-size: 0.66em;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    text-decoration: none;
+    transition: transform 0.2s, box-shadow 0.2s;
+
+    i {
+      margin-left: 0.3em;
+      font-size: 0.9em;
+    }
+    &:hover,
+    &:focus-visible {
+      transform: scale(1.06);
+      box-shadow: 0 0 0.9em rgba(255, 255, 255, 0.55);
+      outline: none;
+    }
+    &.is-soon {
+      background: none;
+      color: #7d7d7d;
+      border: 1px dashed #555;
+    }
+  }
+}
+
+/* No JS: just the chip art with the details under it */
+.chip:not(.is-built) {
+  height: auto;
+
+  .chip-art {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+  .chip-details {
+    margin-top: 1rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .chip-coin {
+    transition-duration: 0.3s;
+    transition-timing-function: ease;
+  }
+}
